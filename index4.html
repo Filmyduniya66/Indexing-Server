@@ -47,9 +47,7 @@
     const REPO = "Thala66-Player";
     const BRANCH = "main";
     const BASE_PATH = "Movies/Hollywood Movies/MCU Collection";
-
-    // Tamara Cloudflare Worker par redirect thashe
-    const WORKER_WEBVIEW = "https://filmyduniya66.theironman.workers.dev/view?file=";
+    const WORKER_DOMAIN = "https://filmyduniya66.theironman.workers.dev";
 
     const listEl = document.getElementById("list");
     const subtitleEl = document.getElementById("subtitle");
@@ -105,7 +103,7 @@
 
         const mHtml = files.map((f) => {
           const name = f.name.replace(/\.html?$/i, "");
-          const workerUrl = WORKER_WEBVIEW + encodeURIComponent(f.path);
+          const workerUrl = `${WORKER_DOMAIN}/${encodePath(f.path)}`;
           return `
           <a class="card" href="${workerUrl}" data-name="${esc(name.toLowerCase())}">
             <span class="icon">🎬</span>
