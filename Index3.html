@@ -1,0 +1,58 @@
+const OWNER = "Filmyduniya66";
+const REPO = "Thala66-Player";
+const BRANCH = "main";
+
+// Koi direct worker ni main link khole to jya index page hoy tya redirect thashe
+// (Jo tamaro index file bija path par hoy to niche link badli lejo)
+const INDEX_URL = "https://filmyduniya66.github.io/Thala66-Player/";
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+
+    // 1. WebView route: /view?file=Movies/Hollywood Movies/MCU Collection/Iron Man (2008).html
+    if (url.pathname === "/view") {
+      const filePath = url.searchParams.get("file");
+      if (!filePath || filePath.includes("..")) {
+        return new Response("Invalid file path", { status: 400 });
+      }
+      const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodePath(filePath)}`;
+      return renderHtml(rawUrl);
+    }
+
+    // 2. Direct ?url= support (jo koi biju page raw URL mokle to pan chalshe)
+    const directUrl = url.searchParams.get("url");
+    if (directUrl && directUrl.startsWith(`https://raw.githubusercontent.com/${OWNER}/${REPO}/`)) {
+      return renderHtml(directUrl);
+    }
+
+    // 3. Main link kholta j GitHub Index par redirect thashe
+    return Response.redirect(INDEX_URL, 302);
+  }
+};
+
+function encodePath(path) {
+  return path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+}
+
+async function renderHtml(rawUrl) {
+  const res = await fetch(rawUrl, {
+    cf: { cacheTtl: 120, cacheEverything: true }
+  });
+
+  if (!res.ok) {
+    return new Response("Movie HTML file nathi mali (404).", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
+
+  return new Response(res.body, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=120",
+      "Access-Control-Allow-Origin": "*"
+    }
+  });
+}
