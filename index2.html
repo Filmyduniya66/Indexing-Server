@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THALA66 - MCU Collection</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b0d14; color: #f1f5f9; min-height: 100vh; padding: 20px 14px; }
+    .container { max-width: 780px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 1.5rem; color: #facc15; letter-spacing: 0.5px; }
+    .header p { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
+    .top-bar { display: flex; gap: 10px; margin-bottom: 18px; }
+    .search { flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #262c3d; background: #141824; color: #fff; font-size: 0.95rem; outline: none; }
+    .search:focus { border-color: #e11d48; }
+    .back-btn { display: none; align-items: center; padding: 0 14px; border-radius: 10px; background: #1e293b; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #141824; border: 1px solid #1f2638; border-radius: 12px; text-decoration: none; color: #f8fafc; transition: 0.2s; }
+    .card:hover { border-color: #e11d48; background: #1a2030; transform: translateY(-1px); }
+    .icon { font-size: 1.25rem; }
+    .title { flex: 1; font-size: 0.98rem; font-weight: 500; word-break: break-word; }
+    .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #cbd5e1; font-weight: 600; }
+    .badge.play { background: #e11d48; color: #fff; }
+    .status { text-align: center; color: #94a3b8; padding: 30px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔥 THALA66 MARVEL COLLECTION</h1>
+      <p id="subtitle">Loading collection...</p>
+    </div>
+
+    <div class="top-bar">
+      <button id="backBtn" class="back-btn">⬅ Back</button>
+      <input id="search" class="search" type="text" placeholder="Movie search karo..." />
+    </div>
+
+    <div class="list" id="list">
+      <div class="status">Movies load thai
