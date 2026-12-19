@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THALA66 - MCU Collection</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background: #0b0d14; color: #f1f5f9; min-height: 100vh; padding: 20px 14px; }
     .container { max-width: 780px; margin: 0 auto; }
     .header { text-align: center; margin-bottom: 20px; }
-    .header h1 { font-size: 1.5rem; color: #facc15; letter-spacing: 0.5px; }
+    .header h1 { font-size: 1.5rem; color: #facc15; }
     .header p { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
     .top-bar { display: flex; gap: 10px; margin-bottom: 18px; }
     .search { flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #262c3d; background: #141824; color: #fff; font-size: 0.95rem; outline: none; }
     .search:focus { border-color: #e11d48; }
-    .back-btn { display: none; align-items: center; padding: 0 14px; border-radius: 10px; background: #1e293b; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; }
+    .back-btn { display: none; align-items: center; padding: 0 14px; border-radius: 10px; background: #1e293b; color: #fff; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
     .list { display: flex; flex-direction: column; gap: 10px; }
-    .card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #141824; border: 1px solid #1f2638; border-radius: 12px; text-decoration: none; color: #f8fafc; transition: 0.2s; }
-    .card:hover { border-color: #e11d48; background: #1a2030; transform: translateY(-1px); }
+    .card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #141824; border: 1px solid #1f2638; border-radius: 12px; text-decoration: none; color: #f8fafc; }
+    .card:hover { border-color: #e11d48; background: #1a2030; }
     .icon { font-size: 1.25rem; }
     .title { flex: 1; font-size: 0.98rem; font-weight: 500; word-break: break-word; }
     .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #cbd5e1; font-weight: 600; }
     .badge.play { background: #e11d48; color: #fff; }
-    .status { text-align: center; color: #94a3b8; padding: 30px 0; }
+    .status { text-align: center; color: #94a3b8; padding: 30px 10px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -38,4 +38,111 @@
     </div>
 
     <div class="list" id="list">
-      <div class="status">Movies load thai
+      <div class="status">Movies load thai rahya chhe...</div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER = "Filmyduniya66";
+    const REPO = "Thala66-Player";
+    const BRANCH = "main";
+    const BASE_PATH = "Movies/Hollywood Movies/MCU Collection";
+
+    // Worker WebView link ahiya muko.
+    // Example: "https://tamaro-worker.workers.dev/view?file="
+    // Jo khali ("") rakhsho to direct GitHub Pages par movie HTML open thashe.
+    const WORKER_WEBVIEW = "";
+    const USE_RAW_URL = false;
+
+    const listEl = document.getElementById("list");
+    const subtitleEl = document.getElementById("subtitle");
+    const backBtn = document.getElementById("backBtn");
+    const searchInput = document.getElementById("search");
+
+    window.onerror = (msg, src, line) => {
+      listEl.innerHTML = `<div class="status">JS Error (Line ${line}): ${msg}</div>`;
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    let currentDir = params.get("dir") || BASE_PATH;
+    if (!currentDir.startsWith(BASE_PATH) || currentDir.includes("..")) {
+      currentDir = BASE_PATH;
+    }
+
+    const encodePath = (p) => p.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function getMovieLink(filePath) {
+      if (!WORKER_WEBVIEW) {
+        return `https://${OWNER.toLowerCase()}.github.io/${REPO}/${encodePath(filePath)}`;
+      }
+      if (USE_RAW_URL) {
+        const raw = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodePath(filePath)}`;
+        return WORKER_WEBVIEW + encodeURIComponent(raw);
+      }
+      return WORKER_WEBVIEW + encodeURIComponent(filePath);
+    }
+
+    async function loadFolder(dirPath) {
+      const folderName = dirPath.split("/").pop();
+      if (dirPath !== BASE_PATH) {
+        backBtn.style.display = "inline-flex";
+        const parentDir = dirPath.split("/").slice(0, -1).join("/");
+        backBtn.onclick = () => location.href = `?dir=${encodeURIComponent(parentDir)}`;
+      } else {
+        backBtn.style.display = "none";
+      }
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodePath(dirPath)}?ref=${BRANCH}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status} (${dirPath})`);
+
+        const items = await res.json();
+        const folders = items.filter((i) => i.type === "dir").sort((a, b) => a.name.localeCompare(b.name));
+        const files = items.filter((i) => i.type === "file" && /\.html?$/i.test(i.name) && i.name.toLowerCase() !== "index.html")
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        subtitleEl.textContent = `${folderName} (${files.length} Movies${folders.length ? ` • ${folders.length} Folders` : ""})`;
+
+        if (!folders.length && !files.length) {
+          listEl.innerHTML = `<div class="status">Aa folder ma koi HTML file nathi mali.</div>`;
+          return;
+        }
+
+        const fHtml = folders.map((f) => `
+          <a class="card" href="?dir=${encodeURIComponent(f.path)}" data-name="${esc(f.name.toLowerCase())}">
+            <span class="icon">📁</span>
+            <span class="title">${esc(f.name)}</span>
+            <span class="badge">Folder</span>
+          </a>`).join("");
+
+        const mHtml = files.map((f) => {
+          const name = f.name.replace(/\.html?$/i, "");
+          return `
+          <a class="card" href="${getMovieLink(f.path)}" data-name="${esc(name.toLowerCase())}">
+            <span class="icon">🎬</span>
+            <span class="title">${esc(name)}</span>
+            <span class="badge play">Watch</span>
+          </a>`;
+        }).join("");
+
+        listEl.innerHTML = fHtml + mHtml;
+      } catch (err) {
+        subtitleEl.textContent = folderName;
+        listEl.innerHTML = `<div class="status">Load nathi thayu:<br>${esc(err.message)}</div>`;
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll(".card").forEach((c) => {
+        c.style.display = c.dataset.name.includes(q) ? "flex" : "none";
+      });
+    });
+
+    loadFolder(currentDir);
+  </script>
+</body>
+</html>
+<!-- CODE END -->
