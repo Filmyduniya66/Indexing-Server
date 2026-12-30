@@ -6,5 +6,29 @@
     "imdbId": "tt0133093",
     "language": "English",
     "category": "Hollywood"
+  },
+  {
+    "id": "tt33014583",
+    "title": "Dhurandhar",
+    "year": 2025,
+    "imdbId": "tt33014583",
+    "language": "Hindi",
+    "category": "Bollywood"
+  },
+  {
+    "id": "tt27922706",
+    "title": "Chhaava",
+    "year": 2025,
+    "imdbId": "tt27922706",
+    "language": "Hindi",
+    "category": "Bollywood"
+  },
+  {
+    "id": "tt28037987",
+    "title": "Saiyaara",
+    "year": 2025,
+    "imdbId": "tt28037987",
+    "language": "Hindi",
+    "category": "Bollywood"
   }
 ]
