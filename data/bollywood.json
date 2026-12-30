@@ -1,21 +1,28 @@
-[
-  {
-    "id": "tt5074352",
-    "title": "Dangal",
-    "year": 2016,
-    "imdbId": "tt5074352",
-    "language": "Hindi",
-    "category": "Bollywood"
-  }
-]
-[
-  {
-    "id": "tt31806773",
-    "imdbId": "tt31806773",
-    "title": "Udta Teer",
-    "year": 2026,
-    "language": "Hindi",
-    "category": "Bollywood",
-    "actor": "Aayushman Khurana"
-  }
-]
+,
+{
+  "id": "tt33014583",
+  "imdbId": "tt33014583",
+  "title": "Dhurandhar",
+  "year": 2025,
+  "language": "Hindi",
+  "category": "Bollywood",
+  "path": ""
+},
+{
+  "id": "tt27922706",
+  "imdbId": "tt27922706",
+  "title": "Chhaava",
+  "year": 2025,
+  "language": "Hindi",
+  "category": "Bollywood",
+  "path": ""
+},
+{
+  "id": "tt28037987",
+  "imdbId": "tt28037987",
+  "title": "Saiyaara",
+  "year": 2025,
+  "language": "Hindi",
+  "category": "Bollywood",
+  "path": ""
+}
