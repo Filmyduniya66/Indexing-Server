@@ -1,1 +1,1407 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<title>FILMYDUNIYA66 - Movies & Web Series</title>
+
+<style>
+:root{
+--bg:#090d16;
+--surface:#0f1522;
+--surface2:#151d2e;
+--border:#222c42;
+--text:#f1f5f9;
+--muted:#8d9ab5;
+--amber:#ff9800;
+--accent:#e11d48;
+--yellow:#facc15;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);min-height:100%;overflow-x:hidden}
+body{padding-bottom:40px}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer}
+
+.topbar{
+position:sticky;top:0;z-index:200;
+background:rgba(9,13,22,.96);
+backdrop-filter:blur(12px);
+border-bottom:1px solid var(--border)
+}
+.topbar-inner{max-width:1180px;margin:auto;padding:10px 12px}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav-left{display:flex;align-items:center;gap:12px}
+.icon-btn{
+width:42px;height:42px;
+display:grid;place-items:center;
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:11px;font-size:19px
+}
+.brand{padding:5px 7px;font-size:19px;font-weight:900;white-space:nowrap}
+.b1{color:#ff3030}.b2{color:#fff}.b3{color:var(--amber)}
+
+.search-wrap{position:relative;margin-top:11px}
+.search{
+width:100%;height:44px;
+padding:0 42px;
+border-radius:999px;
+background:#131a29;
+border:1px solid #25304a;
+color:white;font-size:14px;outline:none
+}
+.search:focus{border-color:var(--amber)}
+.search-wrap span{
+position:absolute;left:15px;top:11px;
+color:#8492ad;font-size:19px
+}
+.clear-search{
+position:absolute;right:12px;top:9px;
+width:27px;height:27px;border:0;
+border-radius:50%;background:#24304a
+}
+
+.chip-bar{
+display:flex;gap:8px;overflow-x:auto;
+padding:11px 0 2px;scrollbar-width:none
+}
+.chip-bar::-webkit-scrollbar{display:none}
+.chip{
+flex:0 0 auto;padding:8px 15px;
+border-radius:999px;background:#151c2c;
+border:1px solid #253049;
+color:#d5dceb;font-size:12px;font-weight:800
+}
+.chip.active{background:var(--amber);color:#111;border-color:var(--amber)}
+
+.container{max-width:1180px;margin:auto;padding:14px 12px}
+.section-head{
+display:flex;align-items:center;
+justify-content:space-between;
+gap:10px;margin-bottom:13px
+}
+.section-title{font-size:17px;font-weight:850}
+.section-count{font-size:11px;color:var(--muted)}
+.latest-section{margin:5px 0 24px}
+.latest-slider{
+display:flex;gap:10px;overflow-x:auto;
+padding:3px 2px 10px;
+scrollbar-width:none
+}
+.latest-slider::-webkit-scrollbar{display:none}
+.latest-slider .movie-card{flex:0 0 132px}
+
+.poster-grid{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:9px
+}
+@media(max-width:340px){
+.poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:640px){
+.poster-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.latest-slider .movie-card{flex-basis:156px}
+}
+@media(min-width:860px){
+.poster-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:1080px){
+.poster-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+.movie-card{
+background:var(--surface);
+border:1px solid #1f283d;
+border-radius:10px;overflow:hidden;
+cursor:pointer;min-width:0;
+transition:.2s
+}
+.movie-card:hover{border-color:var(--amber);transform:translateY(-2px)}
+.poster-wrap{
+position:relative;aspect-ratio:2/3;
+background:linear-gradient(145deg,#1d263b,#0c111d);
+overflow:hidden;display:grid;place-items:center
+}
+.poster-fallback{text-align:center;padding:8px;color:#b8c4dc}
+.poster-fallback span{display:block;font-size:27px;margin-bottom:7px}
+.poster-fallback b{font-size:10px;overflow-wrap:anywhere}
+.poster-img{
+position:absolute;inset:0;width:100%;height:100%;
+object-fit:cover;opacity:0;z-index:2;transition:.25s
+}
+.poster-img.loaded{opacity:1}
+.tag-type,.tag-year,.latest-label{
+position:absolute;top:6px;z-index:4;
+padding:3px 6px;border-radius:4px;
+font-size:9px;font-weight:800
+}
+.tag-type{left:6px;background:#101725e8;color:var(--yellow)}
+.tag-year{right:6px;background:#ff9800;color:#111}
+.latest-label{left:6px;background:var(--accent);color:white}
+.rating{
+position:absolute;bottom:6px;left:6px;
+z-index:4;background:#101725e8;
+color:var(--yellow);padding:3px 5px;
+border-radius:4px;font-size:9px;font-weight:800
+}
+.movie-meta{padding:7px}
+.movie-title{
+font-size:11.5px;font-weight:750;
+line-height:1.35;min-height:30px;
+display:-webkit-box;-webkit-line-clamp:2;
+-webkit-box-orient:vertical;overflow:hidden
+}
+.movie-sub{font-size:9.5px;color:#8996b2;margin-top:3px}
+.play-pill{
+position:absolute;right:6px;bottom:6px;
+z-index:4;background:#e11d48;
+border-radius:50%;width:27px;height:27px;
+display:grid;place-items:center;font-size:11px
+}
+
+.status{
+text-align:center;color:var(--muted);
+padding:35px 12px;line-height:1.7;font-size:13px
+}
+.pagination{
+display:flex;align-items:center;
+justify-content:center;gap:12px;margin:22px 0
+}
+.page-btn{
+padding:8px 15px;border-radius:9px;
+background:var(--surface2);
+border:1px solid var(--border);
+font-size:12px;font-weight:750
+}
+.page-btn:disabled{opacity:.35}
+.page-info{font-size:12px;color:var(--muted)}
+
+.drawer-overlay{
+position:fixed;inset:0;z-index:800;
+background:#000b;display:none
+}
+.drawer-overlay.open{display:block}
+.drawer{
+position:fixed;top:0;bottom:0;left:0;
+z-index:900;width:min(300px,82vw);
+background:#0d121d;border-right:1px solid var(--border);
+transform:translateX(-100%);transition:.25s;
+padding:15px;overflow-y:auto
+}
+.drawer.open{transform:translateX(0)}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.drawer-brand{font-size:14px;font-weight:900;color:var(--amber)}
+.drawer-close{background:transparent;border:0;font-size:25px}
+.drawer-item{
+width:100%;padding:12px;
+display:flex;justify-content:space-between;
+background:transparent;border:0;
+border-radius:10px;text-align:left;
+font-size:14px;color:#cbd5e1
+}
+.drawer-item.active{background:var(--amber);color:#111;font-weight:850}
+.drawer-divider{height:1px;background:var(--border);margin:15px 0}
+.drawer-heading{font-size:12px;color:#8d9ab5;font-weight:800;margin:12px 5px}
+
+.modal{
+display:none;position:fixed;inset:0;z-index:1000;
+background:#000e;overflow-y:auto;padding:12px
+}
+.modal.show{display:block}
+.detail-box{
+max-width:700px;margin:12px auto;
+background:#101725;border:1px solid #2b3650;
+border-radius:15px;overflow:hidden;position:relative
+}
+.modal-close-x{
+position:absolute;top:10px;right:10px;z-index:10;
+width:36px;height:36px;border:0;border-radius:50%;
+background:#090d16dd;color:white;font-size:23px
+}
+.detail-backdrop{
+height:220px;width:100%;object-fit:cover;
+background:#1b2438;display:block
+}
+.detail-content{padding:16px}
+.detail-title{font-size:22px;color:var(--yellow);font-weight:900}
+.detail-meta{font-size:12px;color:#cbd5e1;margin:9px 0}
+.score-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.score{background:#1f2b42;border-radius:8px;padding:6px 10px;font-size:11px;color:var(--yellow)}
+.detail-desc{font-size:13px;line-height:1.7;color:#d5dce8;margin:12px 0}
+.detail-heading{font-size:12px;color:var(--amber);font-weight:850;margin:15px 0 6px}
+.detail-cast{font-size:12px;line-height:1.7;color:#cbd5e1}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.watch-btn,.wl-btn,.close-btn{
+flex:1 1 110px;padding:12px;border:0;
+border-radius:10px;text-align:center;
+font-size:13px;font-weight:850;text-decoration:none
+}
+.watch-btn{background:var(--accent);color:white}
+.wl-btn{background:#1d273f;border:1px solid #303f5e}
+.wl-btn.saved{color:var(--amber);border-color:var(--amber)}
+.close-btn{background:#253049}
+.api-note{font-size:10px;color:#7e8ca8;margin-top:12px}
+.hidden{display:none!important}
+</style>
+</head>
+
+<body>
+
+<!-- SIDE MENU -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer">
+<div class="drawer-top">
+<button class="drawer-close" id="drawerClose">✕</button>
+<span class="drawer-brand">FILMYDUNIYA66</span>
+</div>
+
+<button class="drawer-item active" data-view="all">🏠 All Movies</button>
+<button class="drawer-item" data-view="bollywood">🎬 Bollywood</button>
+<button class="drawer-item" data-view="hollywood">🎥 Hollywood</button>
+<button class="drawer-item" data-view="south">🎞 South Indian</button>
+<button class="drawer-item" data-view="watchlist">▤ My Watchlist</button>
+<div class="drawer-divider"></div>
+<div class="drawer-heading">DATABASE</div>
+<div id="drawerCounts"></div>
+<button class="drawer-item" id="refreshBtn">↻ Refresh Database</button>
+</aside>
+
+<!-- HEADER -->
+<header class="topbar">
+<div class="topbar-inner">
+<div class="nav-row">
+<div class="nav-left">
+<button class="icon-btn" id="menuBtn">☰</button>
+<div class="brand">
+<span class="b1">FILMY</span><span class="b2">DUNIYA</span><span class="b3">66</span>
+</div>
+</div>
+<button class="icon-btn" id="headerWatchlist">▤</button>
+</div>
+
+<div class="search-wrap">
+<span>⌕</span>
+<input class="search" id="search" placeholder="Search movies, year, language...">
+<button class="clear-search" id="clearSearch">×</button>
+</div>
+
+<div class="chip-bar" id="chipBar">
+<button class="chip active" data-view="all">All</button>
+<button class="chip" data-view="bollywood">Bollywood</button>
+<button class="chip" data-view="hollywood">Hollywood</button>
+<button class="chip" data-view="south">South</button>
+</div>
+</div>
+</header>
+
+<!-- MAIN -->
+<main class="container">
+
+<section class="latest-section" id="latestSection">
+<div class="section-head">
+<div class="section-title">🔥 Latest Movies</div>
+</div>
+<div class="latest-slider" id="latestSlider">
+<div class="status">Loading latest movies...</div>
+</div>
+</section>
+
+<div class="section-head">
+<div class="section-title" id="sectionTitle">All Movies</div>
+<div class="section-count" id="sectionCount">Loading...</div>
+</div>
+
+<div id="content">
+<div class="status">Loading collection...</div>
+</div>
+
+<div class="pagination" id="pagination"></div>
+
+</main>
+
+<!-- DETAILS -->
+<div class="modal" id="modal">
+<div class="detail-box">
+<button class="modal-close-x" id="modalCloseX">×</button>
+<img id="detailBackdrop" class="detail-backdrop" alt="Movie backdrop">
+
+<div class="detail-content">
+<div class="detail-title" id="detailTitle">Movie Details</div>
+<div class="detail-meta" id="detailMeta">Loading...</div>
+<div class="score-row" id="scores"></div>
+<div class="detail-desc" id="detailDesc"></div>
+
+<div class="detail-heading">GENRES</div>
+<div class="detail-cast" id="detailGenres">Loading...</div>
+
+<div class="detail-heading">CAST & CREW</div>
+<div class="detail-cast" id="detailCast">Loading...</div>
+
+<div class="detail-heading">OVERVIEW</div>
+<div class="detail-cast" id="detailFacts"></div>
+
+<div class="actions">
+<a id="watchBtn" class="watch-btn" href="#" target="_blank" rel="noopener">▶ WATCH NOW</a>
+<button id="modalWatchlistBtn" class="wl-btn">＋ Watchlist</button>
+<button id="closeModal" class="close-btn">CLOSE</button>
+</div>
+<div class="api-note">Movie information provided by Filmyduniya66 and public data sources.</div>
+</div>
+</div>
+</div>
+
+<script>
+/* =====================================
+   FILMYDUNIYA66 CONFIGURATION
+===================================== */
+
+const OWNER = "Filmyduniya66";
+const REPO = "Indexing-Server";
+const BRANCH = "main";
+
+const PLAYER_DOMAIN =
+"https://filmy4u.theironman.workers.dev";
+
+const JSON_FILES = [
+"data/bollywood.json",
+"data/hollywood.json",
+"data/south.json"
+];
+
+const API_BASES = [
+"https://api.streamx.qzz.io",
+"https://streamx-api.pages.dev"
+];
+
+const PAGE_SIZE = 30;
+const CACHE_KEY = "fd66_json_database_v1";
+const POSTER_KEY = "fd66_json_posters_v1";
+const WATCHLIST_KEY = "fd66_json_watchlist_v1";
+const CACHE_TIME = 5 * 60 * 1000;
+
+const $ = id => document.getElementById(id);
+
+let allMovies = [];
+let latestMovies = [];
+let currentView = "all";
+let currentPage = 1;
+let currentMovie = null;
+let posterCache = {};
+let watchlist = [];
+let loading = false;
+
+try {
+posterCache = JSON.parse(localStorage.getItem(POSTER_KEY) || "{}");
+} catch(e) { posterCache = {}; }
+
+try {
+watchlist = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]");
+if(!Array.isArray(watchlist)) watchlist = [];
+} catch(e) { watchlist = []; }
+
+
+/* =====================================
+   HELPERS
+===================================== */
+
+function esc(value) {
+return String(value ?? "").replace(/[&<>"']/g, c => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+function normalize(value) {
+return String(value || "").toLowerCase()
+.replace(/[^a-z0-9]/g,"");
+}
+
+function savePosterCache() {
+try {
+localStorage.setItem(POSTER_KEY,JSON.stringify(posterCache));
+} catch(e) {}
+}
+
+function saveWatchlist() {
+try {
+localStorage.setItem(WATCHLIST_KEY,JSON.stringify(watchlist));
+} catch(e) {}
+updateWatchlistCount();
+}
+
+function movieKey(movie) {
+return movie.imdbId || movie.id || movie.title;
+}
+
+function getWorkerURL(movie) {
+const id = String(movie.imdbId || movie.id || "").trim();
+
+if(!/^tt\d+$/.test(id)) return "";
+
+return PLAYER_DOMAIN + "/" + encodeURIComponent(id);
+}
+
+function getMovieYear(movie) {
+return movie.year || movie.releaseYear || "";
+}
+
+function getMovieLanguage(movie) {
+return movie.language || movie.languages || "";
+}
+
+function getMovieTitle(movie) {
+return movie.title || movie.name || "Unknown Movie";
+}
+
+function getCategory(movie) {
+return movie.category || movie.industry || "Movie";
+}
+
+
+/* =====================================
+   LOAD JSON DATABASE
+===================================== */
+
+async function loadJSON(path) {
+
+const url =
+"https://raw.githubusercontent.com/" +
+OWNER + "/" + REPO + "/" + BRANCH + "/" + path +
+"?v=" + Date.now();
+
+const response = await fetch(url,{
+cache:"no-store"
+});
+
+if(!response.ok) {
+throw new Error(path + " HTTP " + response.status);
+}
+
+const data = await response.json();
+
+if(!Array.isArray(data)) {
+throw new Error(path + " must contain a JSON array");
+}
+
+return data;
+}
+
+async function loadDatabase(force=false) {
+
+if(loading) return;
+loading = true;
+
+$("content").innerHTML =
+'<div class="status">Loading movie database...</div>';
+
+try {
+
+let data = null;
+
+if(!force) {
+try {
+const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+
+if(saved && saved.time && Array.isArray(saved.movies) &&
+Date.now()-saved.time < CACHE_TIME) {
+data = saved.movies;
+}
+} catch(e) {}
+}
+
+if(!data) {
+
+const results = await Promise.all(
+JSON_FILES.map(path => loadJSON(path))
+);
+
+data = [];
+
+results.forEach((list,index) => {
+
+const category = [
+"Bollywood",
+"Hollywood",
+"South"
+][index];
+
+list.forEach(movie => {
+
+if(!movie || typeof movie !== "object") return;
+
+const id = String(
+movie.imdbId || movie.id || ""
+).trim();
+
+if(!/^tt\d+$/.test(id)) {
+console.warn("Invalid IMDb ID:",movie);
+return;
+}
+
+data.push({
+...movie,
+imdbId:id,
+title:getMovieTitle(movie),
+category:movie.category || category,
+year:getMovieYear(movie),
+language:getMovieLanguage(movie)
+});
+
+});
+
+});
+
+localStorage.setItem(CACHE_KEY,JSON.stringify({
+time:Date.now(),
+movies:data
+}));
+
+}
+
+const unique = new Map();
+
+data.forEach(movie => {
+unique.set(movieKey(movie),movie);
+});
+
+allMovies = [...unique.values()];
+
+latestMovies = [...allMovies].reverse();
+
+updateDatabaseCounts();
+renderLatest();
+render();
+
+} catch(error) {
+
+$("content").innerHTML =
+'<div class="status">Database loading failed.<br>' +
+esc(error.message) +
+'<br><br>Check your three JSON files and try Refresh Database.</div>';
+
+$("sectionCount").textContent = "Error";
+
+console.error(error);
+
+} finally {
+loading = false;
+}
+}
+
+
+/* =====================================
+   DATABASE COUNTS
+===================================== */
+
+function updateDatabaseCounts() {
+
+const bollywood = allMovies.filter(m =>
+String(m.category).toLowerCase().includes("bollywood")
+).length;
+
+const hollywood = allMovies.filter(m =>
+String(m.category).toLowerCase().includes("hollywood")
+).length;
+
+const south = allMovies.filter(m =>
+String(m.category).toLowerCase().includes("south")
+).length;
+
+$("drawerCounts").innerHTML = `
+<div class="drawer-item">Bollywood <span>${bollywood}</span></div>
+<div class="drawer-item">Hollywood <span>${hollywood}</span></div>
+<div class="drawer-item">South <span>${south}</span></div>
+<div class="drawer-item">Total <span>${allMovies.length}</span></div>
+`;
+}
+
+
+/* =====================================
+   STREAMX API
+===================================== */
+
+async function api(path) {
+
+let error;
+
+for(const base of API_BASES) {
+
+try {
+
+const response = await fetch(base + path);
+
+if(!response.ok) throw new Error("API HTTP " + response.status);
+
+const data = await response.json();
+
+if(data.ok === false) {
+throw new Error(data.error || "API error");
+}
+
+return data;
+
+} catch(e) {
+error = e;
+}
+
+}
+
+throw error || new Error("API unavailable");
+}
+
+function apiImage(id,kind,size) {
+
+return API_BASES[0] +
+"/img/" + kind + "/" + size + "/" +
+encodeURIComponent(id) + "/img";
+
+}
+
+function chooseResult(results,movie) {
+
+if(!results || !results.length) return null;
+
+const target = normalize(movie.title);
+
+let matches = results.filter(x =>
+normalize(x.name) === target
+);
+
+if(movie.year) {
+
+const exact = matches.find(x =>
+String(x.releaseInfo || "").includes(String(movie.year))
+);
+
+if(exact) return exact;
+
+}
+
+if(matches.length) return matches[0];
+
+return results.find(x => {
+const name = normalize(x.name);
+return name.includes(target) || target.includes(name);
+}) || results[0];
+
+}
+
+
+/* =====================================
+   POSTER & METADATA
+===================================== */
+
+async function findMovie(movie) {
+
+const key = movieKey(movie);
+
+if(posterCache[key]) return posterCache[key];
+
+const result = await api(
+"/search?q=" + encodeURIComponent(movie.title) +
+"&type=movie"
+);
+
+const found = chooseResult(result.metas || [],movie);
+
+if(!found) throw new Error("Poster not found");
+
+const data = {
+
+id:found.id,
+type:"movie",
+name:found.name || movie.title,
+
+poster:
+found.poster || apiImage(found.id,"poster","large"),
+
+background:
+found.background || apiImage(found.id,"background","large"),
+
+year:found.releaseInfo || movie.year || "",
+rating:found.imdbRating || "",
+genres:Array.isArray(found.genres) ? found.genres : []
+
+};
+
+posterCache[key] = data;
+savePosterCache();
+
+return data;
+
+}
+
+function setImage(img,url) {
+
+if(!img || !url) return;
+
+img.onload = () => img.classList.add("loaded");
+
+img.onerror = () => {
+img.classList.remove("loaded");
+};
+
+img.src = url;
+
+}
+
+async function loadPoster(img,movie) {
+
+if(!img || !img.isConnected) return;
+
+try {
+
+if(movie.poster) {
+setImage(img,movie.poster);
+return;
+}
+
+const data = await findMovie(movie);
+
+if(!img.isConnected) return;
+
+setImage(img,data.poster);
+
+const rating = img.closest(".movie-card")
+?.querySelector(".rating");
+
+if(rating && data.rating) {
+rating.textContent = "⭐ " + data.rating;
+}
+
+} catch(e) {
+console.warn("Poster:",movie.title,e.message);
+}
+
+}
+
+
+/* =====================================
+   MOVIE CARD
+===================================== */
+
+function cardHTML(movie,latest=false) {
+
+const title = getMovieTitle(movie);
+const year = getMovieYear(movie);
+const language = getMovieLanguage(movie);
+
+return `
+<div class="movie-card" data-id="${esc(movieKey(movie))}">
+
+<div class="poster-wrap">
+
+${latest
+? '<span class="latest-label">NEW</span>'
+: '<span class="tag-type">' + esc(getCategory(movie)) + '</span>'}
+
+${year
+? '<span class="tag-year">' + esc(year) + '</span>'
+: ''}
+
+<div class="poster-fallback">
+<span>🎬</span>
+<b>${esc(title)}</b>
+</div>
+
+<img
+class="poster-img"
+alt="${esc(title)}"
+loading="lazy"
+referrerpolicy="no-referrer"
+data-id="${esc(movieKey(movie))}"
+${movie.poster ? 'src="' + esc(movie.poster) + '"' : ''}
+>
+
+<span class="rating"></span>
+<div class="play-pill">▶</div>
+
+</div>
+
+<div class="movie-meta">
+
+<div class="movie-title">${esc(title)}</div>
+
+<div class="movie-sub">
+${esc(year)}
+${language ? " • " + esc(language) : ""}
+</div>
+
+</div>
+</div>
+`;
+
+}
+
+function bindCards(root=document) {
+
+root.querySelectorAll(".movie-card").forEach(card => {
+
+card.onclick = () => {
+
+const movie = allMovies.find(m =>
+String(movieKey(m)) === card.dataset.id
+);
+
+if(movie) showDetails(movie);
+
+};
+
+});
+
+root.querySelectorAll(".poster-img").forEach(img => {
+
+const movie = allMovies.find(m =>
+String(movieKey(m)) === img.dataset.id
+);
+
+if(movie) loadPoster(img,movie);
+
+});
+
+}
+
+
+/* =====================================
+   LATEST MOVIES
+===================================== */
+
+function renderLatest() {
+
+const list = latestMovies.slice(0,15);
+
+$("latestSlider").innerHTML = list.length
+? list.map(m => cardHTML(m,true)).join("")
+: '<div class="status">No latest movies available.</div>';
+
+bindCards($("latestSlider"));
+
+}
+
+
+/* =====================================
+   FILTER & SEARCH
+===================================== */
+
+function getFilteredMovies() {
+
+const q = $("search").value.trim().toLowerCase();
+
+let list = [...allMovies];
+
+if(currentView === "bollywood") {
+list = list.filter(m =>
+String(m.category).toLowerCase().includes("bollywood")
+);
+}
+
+if(currentView === "hollywood") {
+list = list.filter(m =>
+String(m.category).toLowerCase().includes("hollywood")
+);
+}
+
+if(currentView === "south") {
+list = list.filter(m =>
+String(m.category).toLowerCase().includes("south")
+);
+}
+
+if(currentView === "watchlist") {
+list = list.filter(m =>
+watchlist.includes(movieKey(m))
+);
+}
+
+if(q) {
+
+list = list.filter(m => {
+
+const searchText = [
+
+m.title,
+m.year,
+m.language,
+m.category,
+m.imdbId,
+m.description,
+...(Array.isArray(m.genres) ? m.genres : [])
+
+].join(" ").toLowerCase();
+
+return searchText.includes(q);
+
+});
+
+}
+
+return list;
+
+}
+
+
+/* =====================================
+   MAIN RENDER
+===================================== */
+
+function render() {
+
+const list = getFilteredMovies();
+
+const total = list.length;
+
+const totalPages = Math.max(1,Math.ceil(total/PAGE_SIZE));
+
+if(currentPage > totalPages) currentPage = totalPages;
+
+const start = (currentPage-1)*PAGE_SIZE;
+
+const pageItems = list.slice(start,start+PAGE_SIZE);
+
+$("sectionTitle").textContent = {
+
+all:"All Movies",
+bollywood:"Bollywood Movies",
+hollywood:"Hollywood Movies",
+south:"South Indian Movies",
+watchlist:"My Watchlist"
+
+}[currentView] || "Movies";
+
+$("sectionCount").textContent =
+total ? `${start+1}-${Math.min(start+PAGE_SIZE,total)} of ${total}` : "0 Movies";
+
+$("latestSection").classList.toggle(
+"hidden",
+currentView !== "all" || $("search").value.trim().length > 0
+);
+
+if(!total) {
+
+$("content").innerHTML =
+'<div class="status">No movies found.<br>Check your JSON database.</div>';
+
+$("pagination").innerHTML = "";
+
+return;
+
+}
+
+$("content").innerHTML =
+'<div class="poster-grid">' +
+pageItems.map(m => cardHTML(m)).join("") +
+'</div>';
+
+bindCards($("content"));
+
+renderPagination(totalPages);
+
+}
+
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+function renderPagination(totalPages) {
+
+if(totalPages <= 1) {
+$("pagination").innerHTML = "";
+return;
+}
+
+$("pagination").innerHTML = `
+<button class="page-btn" id="prevPage"
+${currentPage<=1?"disabled":""}>‹ Prev</button>
+
+<span class="page-info">
+Page ${currentPage} / ${totalPages}
+</span>
+
+<button class="page-btn" id="nextPage"
+${currentPage>=totalPages?"disabled":""}>Next ›</button>
+`;
+
+$("prevPage").onclick = () => {
+
+if(currentPage > 1) {
+currentPage--;
+render();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+};
+
+$("nextPage").onclick = () => {
+
+if(currentPage < totalPages) {
+currentPage++;
+render();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+};
+
+}
+
+
+/* =====================================
+   DETAILS MODAL
+===================================== */
+
+function closeModal() {
+
+$("modal").classList.remove("show");
+currentMovie = null;
+
+}
+
+async function showDetails(movie) {
+
+currentMovie = movie;
+
+$("modal").classList.add("show");
+
+$("detailTitle").textContent = movie.title;
+
+$("detailMeta").textContent = "Loading movie information...";
+
+$("detailDesc").textContent =
+movie.description || "Please wait...";
+
+$("detailGenres").textContent = "Loading...";
+
+$("detailCast").textContent = "Loading...";
+
+$("detailFacts").textContent = "";
+
+$("scores").innerHTML = "";
+
+$("detailBackdrop").src = movie.backdrop || "";
+
+$("watchBtn").href = getWorkerURL(movie);
+
+$("watchBtn").style.opacity =
+getWorkerURL(movie) ? "1" : ".4";
+
+$("watchBtn").style.pointerEvents =
+getWorkerURL(movie) ? "auto" : "none";
+
+updateModalWatchlist(movie);
+
+try {
+
+const data = await findMovie(movie);
+
+if(currentMovie !== movie) return;
+
+if(!movie.backdrop) {
+$("detailBackdrop").src = data.background;
+}
+
+const results = await Promise.allSettled([
+
+api("/meta/movie/" + encodeURIComponent(data.id)),
+
+api("/scores/movie/" + encodeURIComponent(data.id)),
+
+api("/credits/movie/" + encodeURIComponent(data.id))
+
+]);
+
+if(currentMovie !== movie) return;
+
+const meta =
+results[0].status === "fulfilled"
+? results[0].value.meta || {}
+: {};
+
+const scores =
+results[1].status === "fulfilled"
+? results[1].value
+: {};
+
+const credits =
+results[2].status === "fulfilled"
+? results[2].value
+: {};
+
+$("detailTitle").textContent =
+meta.name || data.name || movie.title;
+
+const rating =
+meta.imdbRating ||
+scores.imdb?.rating ||
+data.rating;
+
+const year =
+meta.releaseInfo ||
+movie.year ||
+data.year;
+
+$("detailMeta").textContent = [
+
+year,
+movie.language,
+rating ? "⭐ IMDb " + rating : "",
+movie.imdbId
+
+].filter(Boolean).join(" • ");
+
+$("detailDesc").textContent =
+meta.description ||
+meta.overview ||
+movie.description ||
+"Description not available.";
+
+const genres =
+meta.genres ||
+data.genres ||
+movie.genres ||
+[];
+
+$("detailGenres").textContent =
+Array.isArray(genres) && genres.length
+? genres.join(" • ")
+: "Not available";
+
+let scoreHTML = "";
+
+if(scores.imdb?.rating) {
+scoreHTML +=
+'<span class="score">⭐ IMDb ' +
+esc(scores.imdb.rating) + '</span>';
+}
+
+if(scores.rottenTomatoes?.critics?.score != null) {
+scoreHTML +=
+'<span class="score">🍅 RT ' +
+esc(scores.rottenTomatoes.critics.score) +
+'%</span>';
+}
+
+if(scores.metacritic?.critics?.score != null) {
+scoreHTML +=
+'<span class="score">Metacritic ' +
+esc(scores.metacritic.critics.score) +
+'</span>';
+}
+
+$("scores").innerHTML = scoreHTML;
+
+const cast = (credits.cast || [])
+.slice(0,10).map(x=>x.name);
+
+const directors = (credits.directors || [])
+.map(x=>x.name);
+
+$("detailCast").textContent =
+"Cast: " + (cast.join(", ") || "Not available") +
+" | Director: " + (directors.join(", ") || "Not available");
+
+const facts = meta.facts || {};
+
+$("detailFacts").textContent = [
+
+facts.budget ? "Budget: " + facts.budget : "",
+facts.boxOffice ? "Box Office: " + facts.boxOffice : "",
+facts.country ? "Country: " + facts.country : ""
+
+].filter(Boolean).join(" • ");
+
+} catch(e) {
+
+if(currentMovie !== movie) return;
+
+$("detailMeta").textContent =
+(movie.year || "") + " • " + movie.imdbId;
+
+$("detailDesc").textContent =
+movie.description || "Movie information unavailable.";
+
+$("detailGenres").textContent =
+Array.isArray(movie.genres)
+? movie.genres.join(" • ")
+: "Not available";
+
+$("detailCast").textContent = "Not available";
+
+}
+
+}
+
+$("detailBackdrop").onerror = () => {
+$("detailBackdrop").src = "";
+};
+
+$("closeModal").onclick = closeModal;
+$("modalCloseX").onclick = closeModal;
+
+$("modal").onclick = e => {
+if(e.target === $("modal")) closeModal();
+};
+
+
+/* =====================================
+   WATCHLIST
+===================================== */
+
+function updateWatchlistCount() {
+
+const count = watchlist.length;
+
+$("headerWatchlist").textContent = "▤ " + count;
+
+}
+
+function updateModalWatchlist(movie) {
+
+const saved = watchlist.includes(movieKey(movie));
+
+$("modalWatchlistBtn").textContent =
+saved ? "✓ In Watchlist" : "＋ Watchlist";
+
+$("modalWatchlistBtn").classList.toggle("saved",saved);
+
+}
+
+$("modalWatchlistBtn").onclick = () => {
+
+if(!currentMovie) return;
+
+const key = movieKey(currentMovie);
+
+if(watchlist.includes(key)) {
+
+watchlist = watchlist.filter(x=>x!==key);
+
+} else {
+
+watchlist.unshift(key);
+
+}
+
+saveWatchlist();
+
+updateModalWatchlist(currentMovie);
+
+if(currentView === "watchlist") render();
+
+};
+
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+function navigate(view) {
+
+currentView = view;
+currentPage = 1;
+
+$("search").value = "";
+
+document.querySelectorAll("[data-view]").forEach(btn => {
+
+btn.classList.toggle(
+"active",
+btn.dataset.view === view
+);
+
+});
+
+$("drawer").classList.remove("open");
+$("drawerOverlay").classList.remove("open");
+
+render();
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}
+
+document.querySelectorAll("[data-view]").forEach(btn => {
+
+btn.onclick = () => navigate(btn.dataset.view);
+
+});
+
+$("menuBtn").onclick = () => {
+
+$("drawer").classList.add("open");
+$("drawerOverlay").classList.add("open");
+
+};
+
+$("drawerClose").onclick = () => {
+
+$("drawer").classList.remove("open");
+$("drawerOverlay").classList.remove("open");
+
+};
+
+$("drawerOverlay").onclick = () => {
+
+$("drawer").classList.remove("open");
+$("drawerOverlay").classList.remove("open");
+
+};
+
+$("headerWatchlist").onclick = () => navigate("watchlist");
+
+$("search").addEventListener("input",() => {
+
+currentPage = 1;
+render();
+
+});
+
+$("clearSearch").onclick = () => {
+
+$("search").value = "";
+currentPage = 1;
+render();
+
+};
+
+$("refreshBtn").onclick = async () => {
+
+localStorage.removeItem(CACHE_KEY);
+
+await loadDatabase(true);
+
+};
+
+document.addEventListener("keydown",e => {
+
+if(e.key === "Escape") {
+
+closeModal();
+
+$("drawer").classList.remove("open");
+$("drawerOverlay").classList.remove("open");
+
+}
+
+});
+
+
+/* =====================================
+   START
+===================================== */
+
+updateWatchlistCount();
+
+loadDatabase();
+
+</script>
+
+</body>
+</html>
