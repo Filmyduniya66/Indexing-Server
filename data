@@ -1,1 +1,25 @@
 
+const PLAYER_DOMAIN = "https://onlyembed.sbs";
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+
+    // IMDb ID path અથવા ?id= માંથી મેળવો
+    const tt =
+      url.pathname.split("/").filter(Boolean)[0] ||
+      url.searchParams.get("id");
+
+    if (!/^tt\d+$/.test(tt || "")) {
+      return new Response(
+        "Invalid IMDb ID. Example: /tt5433140",
+        { status: 400 }
+      );
+    }
+
+    return Response.redirect(
+      `${PLAYER_DOMAIN}/${tt}`,
+      302
+    );
+  }
+};
