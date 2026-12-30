@@ -35,10 +35,8 @@ border-bottom:1px solid var(--border)
 .nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .nav-left{display:flex;align-items:center;gap:12px}
 .icon-btn{
-width:42px;height:42px;
-display:grid;place-items:center;
-background:var(--surface2);
-border:1px solid var(--border);
+width:42px;height:42px;display:grid;place-items:center;
+background:var(--surface2);border:1px solid var(--border);
 border-radius:11px;font-size:19px
 }
 .brand{padding:5px 7px;font-size:19px;font-weight:900;white-space:nowrap}
@@ -46,22 +44,17 @@ border-radius:11px;font-size:19px
 
 .search-wrap{position:relative;margin-top:11px}
 .search{
-width:100%;height:44px;
-padding:0 42px;
-border-radius:999px;
-background:#131a29;
-border:1px solid #25304a;
-color:white;font-size:14px;outline:none
+width:100%;height:44px;padding:0 42px;
+border-radius:999px;background:#131a29;
+border:1px solid #25304a;color:white;font-size:14px;outline:none
 }
 .search:focus{border-color:var(--amber)}
 .search-wrap span{
-position:absolute;left:15px;top:11px;
-color:#8492ad;font-size:19px
+position:absolute;left:15px;top:11px;color:#8492ad;font-size:19px
 }
 .clear-search{
-position:absolute;right:12px;top:9px;
-width:27px;height:27px;border:0;
-border-radius:50%;background:#24304a
+position:absolute;right:12px;top:9px;width:27px;height:27px;
+border:0;border-radius:50%;background:#24304a
 }
 
 .chip-bar{
@@ -70,17 +63,15 @@ padding:11px 0 2px;scrollbar-width:none
 }
 .chip-bar::-webkit-scrollbar{display:none}
 .chip{
-flex:0 0 auto;padding:8px 15px;
-border-radius:999px;background:#151c2c;
-border:1px solid #253049;
+flex:0 0 auto;padding:8px 15px;border-radius:999px;
+background:#151c2c;border:1px solid #253049;
 color:#d5dceb;font-size:12px;font-weight:800
 }
 .chip.active{background:var(--amber);color:#111;border-color:var(--amber)}
 
 .container{max-width:1180px;margin:auto;padding:14px 12px}
 .section-head{
-display:flex;align-items:center;
-justify-content:space-between;
+display:flex;align-items:center;justify-content:space-between;
 gap:10px;margin-bottom:13px
 }
 .section-title{font-size:17px;font-weight:850}
@@ -88,16 +79,13 @@ gap:10px;margin-bottom:13px
 .latest-section{margin:5px 0 24px}
 .latest-slider{
 display:flex;gap:10px;overflow-x:auto;
-padding:3px 2px 10px;
-scrollbar-width:none
+padding:3px 2px 10px;scrollbar-width:none
 }
 .latest-slider::-webkit-scrollbar{display:none}
 .latest-slider .movie-card{flex:0 0 132px}
 
 .poster-grid{
-display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:9px
+display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px
 }
 @media(max-width:340px){
 .poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -114,10 +102,8 @@ gap:9px
 }
 
 .movie-card{
-background:var(--surface);
-border:1px solid #1f283d;
-border-radius:10px;overflow:hidden;
-cursor:pointer;min-width:0;
+background:var(--surface);border:1px solid #1f283d;
+border-radius:10px;overflow:hidden;cursor:pointer;min-width:0;
 transition:.2s
 }
 .movie-card:hover{border-color:var(--amber);transform:translateY(-2px)}
@@ -135,31 +121,27 @@ object-fit:cover;opacity:0;z-index:2;transition:.25s
 }
 .poster-img.loaded{opacity:1}
 .tag-type,.tag-year,.latest-label{
-position:absolute;top:6px;z-index:4;
-padding:3px 6px;border-radius:4px;
-font-size:9px;font-weight:800
+position:absolute;top:6px;z-index:4;padding:3px 6px;
+border-radius:4px;font-size:9px;font-weight:800
 }
 .tag-type{left:6px;background:#101725e8;color:var(--yellow)}
 .tag-year{right:6px;background:#ff9800;color:#111}
 .latest-label{left:6px;background:var(--accent);color:white}
 .rating{
-position:absolute;bottom:6px;left:6px;
-z-index:4;background:#101725e8;
-color:var(--yellow);padding:3px 5px;
-border-radius:4px;font-size:9px;font-weight:800
+position:absolute;bottom:6px;left:6px;z-index:4;
+background:#101725e8;color:var(--yellow);
+padding:3px 5px;border-radius:4px;font-size:9px;font-weight:800
 }
 .movie-meta{padding:7px}
 .movie-title{
-font-size:11.5px;font-weight:750;
-line-height:1.35;min-height:30px;
+font-size:11.5px;font-weight:750;line-height:1.35;min-height:30px;
 display:-webkit-box;-webkit-line-clamp:2;
 -webkit-box-orient:vertical;overflow:hidden
 }
 .movie-sub{font-size:9.5px;color:#8996b2;margin-top:3px}
 .play-pill{
-position:absolute;right:6px;bottom:6px;
-z-index:4;background:#e11d48;
-border-radius:50%;width:27px;height:27px;
+position:absolute;right:6px;bottom:6px;z-index:4;
+background:#e11d48;border-radius:50%;width:27px;height:27px;
 display:grid;place-items:center;font-size:11px
 }
 
@@ -168,40 +150,39 @@ text-align:center;color:var(--muted);
 padding:35px 12px;line-height:1.7;font-size:13px
 }
 .pagination{
-display:flex;align-items:center;
-justify-content:center;gap:12px;margin:22px 0
+display:flex;align-items:center;justify-content:center;
+gap:12px;margin:22px 0
 }
 .page-btn{
 padding:8px 15px;border-radius:9px;
-background:var(--surface2);
-border:1px solid var(--border);
+background:var(--surface2);border:1px solid var(--border);
 font-size:12px;font-weight:750
 }
 .page-btn:disabled{opacity:.35}
 .page-info{font-size:12px;color:var(--muted)}
 
 .drawer-overlay{
-position:fixed;inset:0;z-index:800;
-background:#000b;display:none
+position:fixed;inset:0;z-index:800;background:#000b;display:none
 }
 .drawer-overlay.open{display:block}
 .drawer{
-position:fixed;top:0;bottom:0;left:0;
-z-index:900;width:min(300px,82vw);
-background:#0d121d;border-right:1px solid var(--border);
+position:fixed;top:0;bottom:0;left:0;z-index:900;
+width:min(300px,82vw);background:#0d121d;
+border-right:1px solid var(--border);
 transform:translateX(-100%);transition:.25s;
 padding:15px;overflow-y:auto
 }
 .drawer.open{transform:translateX(0)}
-.drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.drawer-top{
+display:flex;justify-content:space-between;
+align-items:center;margin-bottom:20px
+}
 .drawer-brand{font-size:14px;font-weight:900;color:var(--amber)}
 .drawer-close{background:transparent;border:0;font-size:25px}
 .drawer-item{
-width:100%;padding:12px;
-display:flex;justify-content:space-between;
-background:transparent;border:0;
-border-radius:10px;text-align:left;
-font-size:14px;color:#cbd5e1
+width:100%;padding:12px;display:flex;justify-content:space-between;
+background:transparent;border:0;border-radius:10px;
+text-align:left;font-size:14px;color:#cbd5e1
 }
 .drawer-item.active{background:var(--amber);color:#111;font-weight:850}
 .drawer-divider{height:1px;background:var(--border);margin:15px 0}
@@ -213,9 +194,9 @@ background:#000e;overflow-y:auto;padding:12px
 }
 .modal.show{display:block}
 .detail-box{
-max-width:700px;margin:12px auto;
-background:#101725;border:1px solid #2b3650;
-border-radius:15px;overflow:hidden;position:relative
+max-width:700px;margin:12px auto;background:#101725;
+border:1px solid #2b3650;border-radius:15px;
+overflow:hidden;position:relative
 }
 .modal-close-x{
 position:absolute;top:10px;right:10px;z-index:10;
@@ -236,9 +217,8 @@ background:#1b2438;display:block
 .detail-cast{font-size:12px;line-height:1.7;color:#cbd5e1}
 .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
 .watch-btn,.wl-btn,.close-btn{
-flex:1 1 110px;padding:12px;border:0;
-border-radius:10px;text-align:center;
-font-size:13px;font-weight:850;text-decoration:none
+flex:1 1 110px;padding:12px;border:0;border-radius:10px;
+text-align:center;font-size:13px;font-weight:850;text-decoration:none
 }
 .watch-btn{background:var(--accent);color:white}
 .wl-btn{background:#1d273f;border:1px solid #303f5e}
@@ -273,6 +253,7 @@ font-size:13px;font-weight:850;text-decoration:none
 
 <header class="topbar">
 <div class="topbar-inner">
+
 <div class="nav-row">
 <div class="nav-left">
 <button class="icon-btn" id="menuBtn">☰</button>
@@ -295,6 +276,7 @@ font-size:13px;font-weight:850;text-decoration:none
 <button class="chip" data-view="hollywood">Hollywood</button>
 <button class="chip" data-view="south">South</button>
 </div>
+
 </div>
 </header>
 
@@ -353,13 +335,17 @@ font-size:13px;font-weight:850;text-decoration:none
 </div>
 
 <script>
-/* CONFIG */
+
+/* =====================================
+   CONFIGURATION
+===================================== */
 
 const OWNER = "Filmyduniya66";
 const REPO = "Indexing-Server";
 const BRANCH = "main";
 
-const PLAYER_DOMAIN = "https://filmy4u.theironman.workers.dev";
+const PLAYER_DOMAIN =
+"https://filmy4u.theironman.workers.dev";
 
 const JSON_FILES = [
 "data/bollywood.json",
@@ -374,10 +360,10 @@ const API_BASES = [
 
 const PAGE_SIZE = 30;
 
-/* IMPORTANT: V2 CACHE FIX */
 const CACHE_KEY = "fd66_json_database_v2";
 const POSTER_KEY = "fd66_json_posters_v1";
 const WATCHLIST_KEY = "fd66_json_watchlist_v1";
+
 const CACHE_TIME = 5 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
@@ -404,7 +390,10 @@ if(!Array.isArray(watchlist)) watchlist = [];
 watchlist = [];
 }
 
-/* HELPERS */
+
+/* =====================================
+   HELPERS
+===================================== */
 
 function esc(value) {
 return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -440,7 +429,9 @@ return movie.imdbId || movie.id || movie.title;
 
 function getWorkerURL(movie) {
 const id = String(movie.imdbId || movie.id || "").trim();
+
 if(!/^tt\d+$/.test(id)) return "";
+
 return PLAYER_DOMAIN + "/" + encodeURIComponent(id);
 }
 
@@ -460,7 +451,11 @@ function getCategory(movie) {
 return movie.category || movie.industry || "Movie";
 }
 
-/* LOAD JSON */
+
+/* =====================================
+   LOAD JSON DATABASE
+   FIXED: EACH JSON LOADS INDEPENDENTLY
+===================================== */
 
 async function loadJSON(path) {
 
@@ -474,17 +469,30 @@ cache:"no-store"
 });
 
 if(!response.ok) {
-throw new Error(path + " HTTP " + response.status);
+throw new Error("HTTP " + response.status);
 }
 
-const data = await response.json();
+const text = await response.text();
+
+if(!text.trim()) {
+return [];
+}
+
+let data;
+
+try {
+data = JSON.parse(text);
+} catch(e) {
+throw new Error("Invalid JSON format");
+}
 
 if(!Array.isArray(data)) {
-throw new Error(path + " must contain a JSON array");
+throw new Error("JSON must contain an array []");
 }
 
 return data;
 }
+
 
 async function loadDatabase(force=false) {
 
@@ -494,30 +502,50 @@ loading = true;
 $("content").innerHTML =
 '<div class="status">Loading movie database...</div>';
 
+$("latestSlider").innerHTML =
+'<div class="status">Loading latest movies...</div>';
+
 try {
 
 let data = null;
 
-if(!force) {
-try {
-const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+/* CACHE CHECK */
 
-if(saved && saved.time && Array.isArray(saved.movies) &&
-Date.now()-saved.time < CACHE_TIME) {
+if(!force) {
+
+try {
+
+const saved = JSON.parse(
+localStorage.getItem(CACHE_KEY) || "null"
+);
+
+if(
+saved &&
+saved.time &&
+Array.isArray(saved.movies) &&
+Date.now()-saved.time < CACHE_TIME
+) {
 data = saved.movies;
 }
+
 } catch(e) {}
+
 }
+
+
+/* LOAD ALL THREE JSON FILES INDEPENDENTLY */
 
 if(!data) {
 
-const results = await Promise.all(
+const results = await Promise.allSettled(
 JSON_FILES.map(path => loadJSON(path))
 );
 
 data = [];
 
-results.forEach((list,index) => {
+const errors = [];
+
+results.forEach((result,index) => {
 
 const category = [
 "Bollywood",
@@ -525,11 +553,34 @@ const category = [
 "South"
 ][index];
 
+const file = JSON_FILES[index];
+
+/* ONE FILE ERROR - OTHER FILES CONTINUE */
+
+if(result.status !== "fulfilled") {
+
+errors.push(file + ": " + result.reason.message);
+
+console.warn(
+"JSON loading failed:",
+file,
+result.reason
+);
+
+return;
+}
+
+/* EMPTY JSON [] IS ACCEPTED */
+
+const list = result.value;
+
 list.forEach(movie => {
 
 if(!movie || typeof movie !== "object") return;
 
-const id = String(movie.imdbId || movie.id || "").trim();
+const id = String(
+movie.imdbId || movie.id || ""
+).trim();
 
 if(!/^tt\d+$/.test(id)) {
 console.warn("Invalid IMDb ID:",movie);
@@ -549,12 +600,44 @@ language:getMovieLanguage(movie)
 
 });
 
-localStorage.setItem(CACHE_KEY,JSON.stringify({
-time:Date.now(),
-movies:data
-}));
+/* ALL FILES FAILED */
+
+if(results.every(r => r.status !== "fulfilled")) {
+
+throw new Error(
+"All three JSON files failed to load. Check GitHub files."
+);
 
 }
+
+/* SAVE ONLY SUCCESSFUL DATA */
+
+try {
+
+localStorage.setItem(
+CACHE_KEY,
+JSON.stringify({
+time:Date.now(),
+movies:data
+})
+);
+
+} catch(e) {}
+
+/* SHOW WARNING IF SOME FILE FAILED */
+
+if(errors.length) {
+
+console.warn(
+"Some JSON files could not load:",
+errors
+);
+
+}
+
+}
+
+/* REMOVE DUPLICATES */
 
 const unique = new Map();
 
@@ -564,7 +647,11 @@ unique.set(movieKey(movie),movie);
 
 allMovies = [...unique.values()];
 
+/* LATEST MOVIES */
+
 latestMovies = [...allMovies].reverse();
+
+/* UPDATE UI */
 
 updateDatabaseCounts();
 renderLatest();
@@ -573,19 +660,31 @@ render();
 } catch(error) {
 
 $("content").innerHTML =
-'<div class="status">Database loading failed.<br>' +
+'<div class="status">' +
+'Database loading failed.<br>' +
 esc(error.message) +
-'<br><br>Check your three JSON files and try Refresh Database.</div>';
+'<br><br>Check your GitHub JSON files and try Refresh Database.' +
+'</div>';
+
+$("latestSlider").innerHTML =
+'<div class="status">Latest movies unavailable.</div>';
 
 $("sectionCount").textContent = "Error";
+
 console.error(error);
 
 } finally {
+
 loading = false;
-}
+
 }
 
-/* DATABASE COUNTS */
+}
+
+
+/* =====================================
+   DATABASE COUNTS
+===================================== */
 
 function updateDatabaseCounts() {
 
@@ -607,20 +706,27 @@ $("drawerCounts").innerHTML = `
 <div class="drawer-item">South <span>${south}</span></div>
 <div class="drawer-item">Total <span>${allMovies.length}</span></div>
 `;
+
 }
 
-/* STREAMX API */
+
+/* =====================================
+   STREAMX API
+===================================== */
 
 async function api(path) {
 
 let error;
 
 for(const base of API_BASES) {
+
 try {
 
 const response = await fetch(base + path);
 
-if(!response.ok) throw new Error("API HTTP " + response.status);
+if(!response.ok) {
+throw new Error("API HTTP " + response.status);
+}
 
 const data = await response.json();
 
@@ -633,15 +739,19 @@ return data;
 } catch(e) {
 error = e;
 }
+
 }
 
 throw error || new Error("API unavailable");
+
 }
 
 function apiImage(id,kind,size) {
+
 return API_BASES[0] +
 "/img/" + kind + "/" + size + "/" +
 encodeURIComponent(id) + "/img";
+
 }
 
 function chooseResult(results,movie) {
@@ -655,21 +765,31 @@ normalize(x.name) === target
 );
 
 if(movie.year) {
+
 const exact = matches.find(x =>
 String(x.releaseInfo || "").includes(String(movie.year))
 );
+
 if(exact) return exact;
+
 }
 
 if(matches.length) return matches[0];
 
 return results.find(x => {
+
 const name = normalize(x.name);
+
 return name.includes(target) || target.includes(name);
+
 }) || results[0];
+
 }
 
-/* POSTER AND METADATA */
+
+/* =====================================
+   POSTER & METADATA
+===================================== */
 
 async function findMovie(movie) {
 
@@ -708,6 +828,7 @@ posterCache[key] = data;
 savePosterCache();
 
 return data;
+
 }
 
 function setImage(img,url) {
@@ -721,6 +842,7 @@ img.classList.remove("loaded");
 };
 
 img.src = url;
+
 }
 
 async function loadPoster(img,movie) {
@@ -748,11 +870,17 @@ rating.textContent = "⭐ " + data.rating;
 }
 
 } catch(e) {
+
 console.warn("Poster:",movie.title,e.message);
-}
+
 }
 
-/* MOVIE CARD */
+}
+
+
+/* =====================================
+   MOVIE CARD
+===================================== */
 
 function cardHTML(movie,latest=false) {
 
@@ -762,6 +890,7 @@ const language = getMovieLanguage(movie);
 
 return `
 <div class="movie-card" data-id="${esc(movieKey(movie))}">
+
 <div class="poster-wrap">
 
 ${latest
@@ -788,6 +917,7 @@ ${movie.poster ? 'src="' + esc(movie.poster) + '"' : ''}
 
 <span class="rating"></span>
 <div class="play-pill">▶</div>
+
 </div>
 
 <div class="movie-meta">
@@ -797,8 +927,10 @@ ${esc(year)}
 ${language ? " • " + esc(language) : ""}
 </div>
 </div>
+
 </div>
 `;
+
 }
 
 function bindCards(root=document) {
@@ -812,6 +944,7 @@ String(movieKey(m)) === card.dataset.id
 );
 
 if(movie) showDetails(movie);
+
 };
 
 });
@@ -825,9 +958,13 @@ String(movieKey(m)) === img.dataset.id
 if(movie) loadPoster(img,movie);
 
 });
+
 }
 
-/* LATEST MOVIES */
+
+/* =====================================
+   LATEST MOVIES
+===================================== */
 
 function renderLatest() {
 
@@ -838,9 +975,13 @@ $("latestSlider").innerHTML = list.length
 : '<div class="status">No latest movies available.</div>';
 
 bindCards($("latestSlider"));
+
 }
 
-/* FILTER AND SEARCH */
+
+/* =====================================
+   FILTER & SEARCH
+===================================== */
 
 function getFilteredMovies() {
 
@@ -877,6 +1018,7 @@ if(q) {
 list = list.filter(m => {
 
 const searchText = [
+
 m.title,
 m.year,
 m.language,
@@ -884,36 +1026,46 @@ m.category,
 m.imdbId,
 m.description,
 ...(Array.isArray(m.genres) ? m.genres : [])
+
 ].join(" ").toLowerCase();
 
 return searchText.includes(q);
+
 });
 
 }
 
 return list;
+
 }
 
-/* MAIN RENDER */
+
+/* =====================================
+   MAIN RENDER
+===================================== */
 
 function render() {
 
 const list = getFilteredMovies();
 
 const total = list.length;
+
 const totalPages = Math.max(1,Math.ceil(total/PAGE_SIZE));
 
 if(currentPage > totalPages) currentPage = totalPages;
 
 const start = (currentPage-1)*PAGE_SIZE;
+
 const pageItems = list.slice(start,start+PAGE_SIZE);
 
 $("sectionTitle").textContent = {
+
 all:"All Movies",
 bollywood:"Bollywood Movies",
 hollywood:"Hollywood Movies",
 south:"South Indian Movies",
 watchlist:"My Watchlist"
+
 }[currentView] || "Movies";
 
 $("sectionCount").textContent =
@@ -930,7 +1082,9 @@ $("content").innerHTML =
 '<div class="status">No movies found.<br>Check your JSON database.</div>';
 
 $("pagination").innerHTML = "";
+
 return;
+
 }
 
 $("content").innerHTML =
@@ -939,10 +1093,15 @@ pageItems.map(m => cardHTML(m)).join("") +
 '</div>';
 
 bindCards($("content"));
+
 renderPagination(totalPages);
+
 }
 
-/* PAGINATION */
+
+/* =====================================
+   PAGINATION
+===================================== */
 
 function renderPagination(totalPages) {
 
@@ -982,13 +1141,19 @@ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 };
+
 }
 
-/* DETAILS */
+
+/* =====================================
+   DETAILS MODAL
+===================================== */
 
 function closeModal() {
+
 $("modal").classList.remove("show");
 currentMovie = null;
+
 }
 
 async function showDetails(movie) {
@@ -998,6 +1163,7 @@ currentMovie = movie;
 $("modal").classList.add("show");
 
 $("detailTitle").textContent = movie.title;
+
 $("detailMeta").textContent = "Loading movie information...";
 
 $("detailDesc").textContent =
@@ -1033,7 +1199,9 @@ $("detailBackdrop").src = data.background;
 const results = await Promise.allSettled([
 
 api("/meta/movie/" + encodeURIComponent(data.id)),
+
 api("/scores/movie/" + encodeURIComponent(data.id)),
+
 api("/credits/movie/" + encodeURIComponent(data.id))
 
 ]);
@@ -1069,10 +1237,12 @@ movie.year ||
 data.year;
 
 $("detailMeta").textContent = [
+
 year,
 movie.language,
 rating ? "⭐ IMDb " + rating : "",
 movie.imdbId
+
 ].filter(Boolean).join(" • ");
 
 $("detailDesc").textContent =
@@ -1129,9 +1299,11 @@ $("detailCast").textContent =
 const facts = meta.facts || {};
 
 $("detailFacts").textContent = [
+
 facts.budget ? "Budget: " + facts.budget : "",
 facts.boxOffice ? "Box Office: " + facts.boxOffice : "",
 facts.country ? "Country: " + facts.country : ""
+
 ].filter(Boolean).join(" • ");
 
 } catch(e) {
@@ -1150,7 +1322,9 @@ Array.isArray(movie.genres)
 : "Not available";
 
 $("detailCast").textContent = "Not available";
+
 }
+
 }
 
 $("detailBackdrop").onerror = () => {
@@ -1164,10 +1338,17 @@ $("modal").onclick = e => {
 if(e.target === $("modal")) closeModal();
 };
 
-/* WATCHLIST */
+
+/* =====================================
+   WATCHLIST
+===================================== */
 
 function updateWatchlistCount() {
-$("headerWatchlist").textContent = "▤ " + watchlist.length;
+
+const count = watchlist.length;
+
+$("headerWatchlist").textContent = "▤ " + count;
+
 }
 
 function updateModalWatchlist(movie) {
@@ -1178,6 +1359,7 @@ $("modalWatchlistBtn").textContent =
 saved ? "✓ In Watchlist" : "＋ Watchlist";
 
 $("modalWatchlistBtn").classList.toggle("saved",saved);
+
 }
 
 $("modalWatchlistBtn").onclick = () => {
@@ -1187,87 +1369,144 @@ if(!currentMovie) return;
 const key = movieKey(currentMovie);
 
 if(watchlist.includes(key)) {
+
 watchlist = watchlist.filter(x=>x!==key);
+
 } else {
+
 watchlist.unshift(key);
+
 }
 
 saveWatchlist();
+
 updateModalWatchlist(currentMovie);
 
 if(currentView === "watchlist") render();
+
 };
 
-/* NAVIGATION */
+
+/* =====================================
+   NAVIGATION
+===================================== */
 
 function navigate(view) {
 
 currentView = view;
 currentPage = 1;
+
 $("search").value = "";
 
 document.querySelectorAll("[data-view]").forEach(btn => {
-btn.classList.toggle("active",btn.dataset.view === view);
+
+btn.classList.toggle(
+"active",
+btn.dataset.view === view
+);
+
 });
 
 $("drawer").classList.remove("open");
 $("drawerOverlay").classList.remove("open");
 
 render();
+
 window.scrollTo({top:0,behavior:"smooth"});
+
 }
 
 document.querySelectorAll("[data-view]").forEach(btn => {
+
 btn.onclick = () => navigate(btn.dataset.view);
+
 });
 
 $("menuBtn").onclick = () => {
+
 $("drawer").classList.add("open");
 $("drawerOverlay").classList.add("open");
+
 };
 
-function closeDrawer() {
+$("drawerClose").onclick = () => {
+
 $("drawer").classList.remove("open");
 $("drawerOverlay").classList.remove("open");
-}
 
-$("drawerClose").onclick = closeDrawer;
-$("drawerOverlay").onclick = closeDrawer;
+};
+
+$("drawerOverlay").onclick = () => {
+
+$("drawer").classList.remove("open");
+$("drawerOverlay").classList.remove("open");
+
+};
 
 $("headerWatchlist").onclick = () => navigate("watchlist");
 
 $("search").addEventListener("input",() => {
+
 currentPage = 1;
 render();
+
 });
 
 $("clearSearch").onclick = () => {
+
 $("search").value = "";
 currentPage = 1;
 render();
+
 };
+
+
+/* =====================================
+   REFRESH DATABASE
+===================================== */
 
 $("refreshBtn").onclick = async () => {
 
+if(loading) return;
+
+/* REMOVE OLD DATABASE CACHE */
+
 localStorage.removeItem(CACHE_KEY);
 
+/* RELOAD ALL JSON FILES */
+
 await loadDatabase(true);
+
 };
+
+
+/* =====================================
+   KEYBOARD
+===================================== */
 
 document.addEventListener("keydown",e => {
 
 if(e.key === "Escape") {
+
 closeModal();
-closeDrawer();
+
+$("drawer").classList.remove("open");
+$("drawerOverlay").classList.remove("open");
+
 }
 
 });
 
-/* START */
+
+/* =====================================
+   START
+===================================== */
 
 updateWatchlistCount();
+
 loadDatabase();
 
 </script>
+
 </body>
 </html>
