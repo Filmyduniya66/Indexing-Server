@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -252,8 +251,8 @@ font-size:13px;font-weight:850;text-decoration:none
 
 <body>
 
-<!-- SIDE MENU -->
 <div class="drawer-overlay" id="drawerOverlay"></div>
+
 <aside class="drawer" id="drawer">
 <div class="drawer-top">
 <button class="drawer-close" id="drawerClose">✕</button>
@@ -265,13 +264,13 @@ font-size:13px;font-weight:850;text-decoration:none
 <button class="drawer-item" data-view="hollywood">🎥 Hollywood</button>
 <button class="drawer-item" data-view="south">🎞 South Indian</button>
 <button class="drawer-item" data-view="watchlist">▤ My Watchlist</button>
+
 <div class="drawer-divider"></div>
 <div class="drawer-heading">DATABASE</div>
 <div id="drawerCounts"></div>
 <button class="drawer-item" id="refreshBtn">↻ Refresh Database</button>
 </aside>
 
-<!-- HEADER -->
 <header class="topbar">
 <div class="topbar-inner">
 <div class="nav-row">
@@ -281,7 +280,7 @@ font-size:13px;font-weight:850;text-decoration:none
 <span class="b1">FILMY</span><span class="b2">DUNIYA</span><span class="b3">66</span>
 </div>
 </div>
-<button class="icon-btn" id="headerWatchlist">▤</button>
+<button class="icon-btn" id="headerWatchlist">▤ 0</button>
 </div>
 
 <div class="search-wrap">
@@ -299,7 +298,6 @@ font-size:13px;font-weight:850;text-decoration:none
 </div>
 </header>
 
-<!-- MAIN -->
 <main class="container">
 
 <section class="latest-section" id="latestSection">
@@ -321,10 +319,8 @@ font-size:13px;font-weight:850;text-decoration:none
 </div>
 
 <div class="pagination" id="pagination"></div>
-
 </main>
 
-<!-- DETAILS -->
 <div class="modal" id="modal">
 <div class="detail-box">
 <button class="modal-close-x" id="modalCloseX">×</button>
@@ -350,22 +346,20 @@ font-size:13px;font-weight:850;text-decoration:none
 <button id="modalWatchlistBtn" class="wl-btn">＋ Watchlist</button>
 <button id="closeModal" class="close-btn">CLOSE</button>
 </div>
+
 <div class="api-note">Movie information provided by Filmyduniya66 and public data sources.</div>
 </div>
 </div>
 </div>
 
 <script>
-/* =====================================
-   FILMYDUNIYA66 CONFIGURATION
-===================================== */
+/* CONFIG */
 
 const OWNER = "Filmyduniya66";
 const REPO = "Indexing-Server";
 const BRANCH = "main";
 
-const PLAYER_DOMAIN =
-"https://filmy4u.theironman.workers.dev";
+const PLAYER_DOMAIN = "https://filmy4u.theironman.workers.dev";
 
 const JSON_FILES = [
 "data/bollywood.json",
@@ -379,7 +373,9 @@ const API_BASES = [
 ];
 
 const PAGE_SIZE = 30;
-const CACHE_KEY = "fd66_json_database_v1";
+
+/* IMPORTANT: V2 CACHE FIX */
+const CACHE_KEY = "fd66_json_database_v2";
 const POSTER_KEY = "fd66_json_posters_v1";
 const WATCHLIST_KEY = "fd66_json_watchlist_v1";
 const CACHE_TIME = 5 * 60 * 1000;
@@ -397,17 +393,18 @@ let loading = false;
 
 try {
 posterCache = JSON.parse(localStorage.getItem(POSTER_KEY) || "{}");
-} catch(e) { posterCache = {}; }
+} catch(e) {
+posterCache = {};
+}
 
 try {
 watchlist = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "[]");
 if(!Array.isArray(watchlist)) watchlist = [];
-} catch(e) { watchlist = []; }
+} catch(e) {
+watchlist = [];
+}
 
-
-/* =====================================
-   HELPERS
-===================================== */
+/* HELPERS */
 
 function esc(value) {
 return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -443,9 +440,7 @@ return movie.imdbId || movie.id || movie.title;
 
 function getWorkerURL(movie) {
 const id = String(movie.imdbId || movie.id || "").trim();
-
 if(!/^tt\d+$/.test(id)) return "";
-
 return PLAYER_DOMAIN + "/" + encodeURIComponent(id);
 }
 
@@ -465,10 +460,7 @@ function getCategory(movie) {
 return movie.category || movie.industry || "Movie";
 }
 
-
-/* =====================================
-   LOAD JSON DATABASE
-===================================== */
+/* LOAD JSON */
 
 async function loadJSON(path) {
 
@@ -537,9 +529,7 @@ list.forEach(movie => {
 
 if(!movie || typeof movie !== "object") return;
 
-const id = String(
-movie.imdbId || movie.id || ""
-).trim();
+const id = String(movie.imdbId || movie.id || "").trim();
 
 if(!/^tt\d+$/.test(id)) {
 console.warn("Invalid IMDb ID:",movie);
@@ -588,7 +578,6 @@ esc(error.message) +
 '<br><br>Check your three JSON files and try Refresh Database.</div>';
 
 $("sectionCount").textContent = "Error";
-
 console.error(error);
 
 } finally {
@@ -596,10 +585,7 @@ loading = false;
 }
 }
 
-
-/* =====================================
-   DATABASE COUNTS
-===================================== */
+/* DATABASE COUNTS */
 
 function updateDatabaseCounts() {
 
@@ -623,17 +609,13 @@ $("drawerCounts").innerHTML = `
 `;
 }
 
-
-/* =====================================
-   STREAMX API
-===================================== */
+/* STREAMX API */
 
 async function api(path) {
 
 let error;
 
 for(const base of API_BASES) {
-
 try {
 
 const response = await fetch(base + path);
@@ -651,18 +633,15 @@ return data;
 } catch(e) {
 error = e;
 }
-
 }
 
 throw error || new Error("API unavailable");
 }
 
 function apiImage(id,kind,size) {
-
 return API_BASES[0] +
 "/img/" + kind + "/" + size + "/" +
 encodeURIComponent(id) + "/img";
-
 }
 
 function chooseResult(results,movie) {
@@ -676,13 +655,10 @@ normalize(x.name) === target
 );
 
 if(movie.year) {
-
 const exact = matches.find(x =>
 String(x.releaseInfo || "").includes(String(movie.year))
 );
-
 if(exact) return exact;
-
 }
 
 if(matches.length) return matches[0];
@@ -691,13 +667,9 @@ return results.find(x => {
 const name = normalize(x.name);
 return name.includes(target) || target.includes(name);
 }) || results[0];
-
 }
 
-
-/* =====================================
-   POSTER & METADATA
-===================================== */
+/* POSTER AND METADATA */
 
 async function findMovie(movie) {
 
@@ -736,7 +708,6 @@ posterCache[key] = data;
 savePosterCache();
 
 return data;
-
 }
 
 function setImage(img,url) {
@@ -750,7 +721,6 @@ img.classList.remove("loaded");
 };
 
 img.src = url;
-
 }
 
 async function loadPoster(img,movie) {
@@ -780,13 +750,9 @@ rating.textContent = "⭐ " + data.rating;
 } catch(e) {
 console.warn("Poster:",movie.title,e.message);
 }
-
 }
 
-
-/* =====================================
-   MOVIE CARD
-===================================== */
+/* MOVIE CARD */
 
 function cardHTML(movie,latest=false) {
 
@@ -796,7 +762,6 @@ const language = getMovieLanguage(movie);
 
 return `
 <div class="movie-card" data-id="${esc(movieKey(movie))}">
-
 <div class="poster-wrap">
 
 ${latest
@@ -823,22 +788,17 @@ ${movie.poster ? 'src="' + esc(movie.poster) + '"' : ''}
 
 <span class="rating"></span>
 <div class="play-pill">▶</div>
-
 </div>
 
 <div class="movie-meta">
-
 <div class="movie-title">${esc(title)}</div>
-
 <div class="movie-sub">
 ${esc(year)}
 ${language ? " • " + esc(language) : ""}
 </div>
-
 </div>
 </div>
 `;
-
 }
 
 function bindCards(root=document) {
@@ -852,7 +812,6 @@ String(movieKey(m)) === card.dataset.id
 );
 
 if(movie) showDetails(movie);
-
 };
 
 });
@@ -866,13 +825,9 @@ String(movieKey(m)) === img.dataset.id
 if(movie) loadPoster(img,movie);
 
 });
-
 }
 
-
-/* =====================================
-   LATEST MOVIES
-===================================== */
+/* LATEST MOVIES */
 
 function renderLatest() {
 
@@ -883,13 +838,9 @@ $("latestSlider").innerHTML = list.length
 : '<div class="status">No latest movies available.</div>';
 
 bindCards($("latestSlider"));
-
 }
 
-
-/* =====================================
-   FILTER & SEARCH
-===================================== */
+/* FILTER AND SEARCH */
 
 function getFilteredMovies() {
 
@@ -926,7 +877,6 @@ if(q) {
 list = list.filter(m => {
 
 const searchText = [
-
 m.title,
 m.year,
 m.language,
@@ -934,46 +884,36 @@ m.category,
 m.imdbId,
 m.description,
 ...(Array.isArray(m.genres) ? m.genres : [])
-
 ].join(" ").toLowerCase();
 
 return searchText.includes(q);
-
 });
 
 }
 
 return list;
-
 }
 
-
-/* =====================================
-   MAIN RENDER
-===================================== */
+/* MAIN RENDER */
 
 function render() {
 
 const list = getFilteredMovies();
 
 const total = list.length;
-
 const totalPages = Math.max(1,Math.ceil(total/PAGE_SIZE));
 
 if(currentPage > totalPages) currentPage = totalPages;
 
 const start = (currentPage-1)*PAGE_SIZE;
-
 const pageItems = list.slice(start,start+PAGE_SIZE);
 
 $("sectionTitle").textContent = {
-
 all:"All Movies",
 bollywood:"Bollywood Movies",
 hollywood:"Hollywood Movies",
 south:"South Indian Movies",
 watchlist:"My Watchlist"
-
 }[currentView] || "Movies";
 
 $("sectionCount").textContent =
@@ -990,9 +930,7 @@ $("content").innerHTML =
 '<div class="status">No movies found.<br>Check your JSON database.</div>';
 
 $("pagination").innerHTML = "";
-
 return;
-
 }
 
 $("content").innerHTML =
@@ -1001,15 +939,10 @@ pageItems.map(m => cardHTML(m)).join("") +
 '</div>';
 
 bindCards($("content"));
-
 renderPagination(totalPages);
-
 }
 
-
-/* =====================================
-   PAGINATION
-===================================== */
+/* PAGINATION */
 
 function renderPagination(totalPages) {
 
@@ -1049,19 +982,13 @@ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 };
-
 }
 
-
-/* =====================================
-   DETAILS MODAL
-===================================== */
+/* DETAILS */
 
 function closeModal() {
-
 $("modal").classList.remove("show");
 currentMovie = null;
-
 }
 
 async function showDetails(movie) {
@@ -1071,18 +998,14 @@ currentMovie = movie;
 $("modal").classList.add("show");
 
 $("detailTitle").textContent = movie.title;
-
 $("detailMeta").textContent = "Loading movie information...";
 
 $("detailDesc").textContent =
 movie.description || "Please wait...";
 
 $("detailGenres").textContent = "Loading...";
-
 $("detailCast").textContent = "Loading...";
-
 $("detailFacts").textContent = "";
-
 $("scores").innerHTML = "";
 
 $("detailBackdrop").src = movie.backdrop || "";
@@ -1110,9 +1033,7 @@ $("detailBackdrop").src = data.background;
 const results = await Promise.allSettled([
 
 api("/meta/movie/" + encodeURIComponent(data.id)),
-
 api("/scores/movie/" + encodeURIComponent(data.id)),
-
 api("/credits/movie/" + encodeURIComponent(data.id))
 
 ]);
@@ -1148,12 +1069,10 @@ movie.year ||
 data.year;
 
 $("detailMeta").textContent = [
-
 year,
 movie.language,
 rating ? "⭐ IMDb " + rating : "",
 movie.imdbId
-
 ].filter(Boolean).join(" • ");
 
 $("detailDesc").textContent =
@@ -1210,11 +1129,9 @@ $("detailCast").textContent =
 const facts = meta.facts || {};
 
 $("detailFacts").textContent = [
-
 facts.budget ? "Budget: " + facts.budget : "",
 facts.boxOffice ? "Box Office: " + facts.boxOffice : "",
 facts.country ? "Country: " + facts.country : ""
-
 ].filter(Boolean).join(" • ");
 
 } catch(e) {
@@ -1233,9 +1150,7 @@ Array.isArray(movie.genres)
 : "Not available";
 
 $("detailCast").textContent = "Not available";
-
 }
-
 }
 
 $("detailBackdrop").onerror = () => {
@@ -1249,17 +1164,10 @@ $("modal").onclick = e => {
 if(e.target === $("modal")) closeModal();
 };
 
-
-/* =====================================
-   WATCHLIST
-===================================== */
+/* WATCHLIST */
 
 function updateWatchlistCount() {
-
-const count = watchlist.length;
-
-$("headerWatchlist").textContent = "▤ " + count;
-
+$("headerWatchlist").textContent = "▤ " + watchlist.length;
 }
 
 function updateModalWatchlist(movie) {
@@ -1270,7 +1178,6 @@ $("modalWatchlistBtn").textContent =
 saved ? "✓ In Watchlist" : "＋ Watchlist";
 
 $("modalWatchlistBtn").classList.toggle("saved",saved);
-
 }
 
 $("modalWatchlistBtn").onclick = () => {
@@ -1280,95 +1187,64 @@ if(!currentMovie) return;
 const key = movieKey(currentMovie);
 
 if(watchlist.includes(key)) {
-
 watchlist = watchlist.filter(x=>x!==key);
-
 } else {
-
 watchlist.unshift(key);
-
 }
 
 saveWatchlist();
-
 updateModalWatchlist(currentMovie);
 
 if(currentView === "watchlist") render();
-
 };
 
-
-/* =====================================
-   NAVIGATION
-===================================== */
+/* NAVIGATION */
 
 function navigate(view) {
 
 currentView = view;
 currentPage = 1;
-
 $("search").value = "";
 
 document.querySelectorAll("[data-view]").forEach(btn => {
-
-btn.classList.toggle(
-"active",
-btn.dataset.view === view
-);
-
+btn.classList.toggle("active",btn.dataset.view === view);
 });
 
 $("drawer").classList.remove("open");
 $("drawerOverlay").classList.remove("open");
 
 render();
-
 window.scrollTo({top:0,behavior:"smooth"});
-
 }
 
 document.querySelectorAll("[data-view]").forEach(btn => {
-
 btn.onclick = () => navigate(btn.dataset.view);
-
 });
 
 $("menuBtn").onclick = () => {
-
 $("drawer").classList.add("open");
 $("drawerOverlay").classList.add("open");
-
 };
 
-$("drawerClose").onclick = () => {
-
+function closeDrawer() {
 $("drawer").classList.remove("open");
 $("drawerOverlay").classList.remove("open");
+}
 
-};
-
-$("drawerOverlay").onclick = () => {
-
-$("drawer").classList.remove("open");
-$("drawerOverlay").classList.remove("open");
-
-};
+$("drawerClose").onclick = closeDrawer;
+$("drawerOverlay").onclick = closeDrawer;
 
 $("headerWatchlist").onclick = () => navigate("watchlist");
 
 $("search").addEventListener("input",() => {
-
 currentPage = 1;
 render();
-
 });
 
 $("clearSearch").onclick = () => {
-
 $("search").value = "";
 currentPage = 1;
 render();
-
 };
 
 $("refreshBtn").onclick = async () => {
@@ -1376,32 +1252,22 @@ $("refreshBtn").onclick = async () => {
 localStorage.removeItem(CACHE_KEY);
 
 await loadDatabase(true);
-
 };
 
 document.addEventListener("keydown",e => {
 
 if(e.key === "Escape") {
-
 closeModal();
-
-$("drawer").classList.remove("open");
-$("drawerOverlay").classList.remove("open");
-
+closeDrawer();
 }
 
 });
 
-
-/* =====================================
-   START
-===================================== */
+/* START */
 
 updateWatchlistCount();
-
 loadDatabase();
 
 </script>
-
 </body>
 </html>
