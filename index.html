@@ -1,4 +1,62 @@
 const PLAYER_DOMAIN = "https://onlyembed.sbs";
+const STREAMX_API = "https://api.streamx.qzz.io";
+
+async function fetchJSONWithTimeout(url, ms = 2000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "Mozilla/5.0" },
+      cf: { cacheTtl: 86400, cacheEverything: true }
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getAutoTitle(tt) {
+  // 1. Primary: IMDb Suggestion API (Movie ane Web Series banne mate 1 j call)
+  const imdb = await fetchJSONWithTimeout(
+    `https://v3.sg.media-imdb.com/suggestion/t/${tt}.json`,
+    2000
+  );
+  if (imdb && Array.isArray(imdb.d) && imdb.d.length) {
+    const match = imdb.d.find(x => String(x.id || "").toLowerCase() === tt) || imdb.d[0];
+    if (match && match.l) {
+      return match.y ? `${match.l} (${match.y})` : match.l;
+    }
+  }
+
+  // 2. Fallback: StreamX API (Movie & Series)
+  for (const type of ["movie", "series"]) {
+    const data = await fetchJSONWithTimeout(
+      `${STREAMX_API}/meta/${type}/${tt}`,
+      1800
+    );
+    const meta = data && data.meta;
+    if (meta && meta.name) {
+      const year = String(meta.releaseInfo || "").match(/\d{4}/)?.[0];
+      return year ? `${meta.name} (${year})` : meta.name;
+    }
+  }
+
+  return "";
+}
+
+function escapeHTML(str) {
+  return String(str || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
 
 export default {
   async fetch(request) {
@@ -20,14 +78,12 @@ export default {
     }
 
     const cleanTT = tt.toLowerCase();
-    const rawTitle = url.searchParams.get("title") || cleanTT;
-    const safeTitle = rawTitle.replace(/[&<>"']/g, c => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c]));
+
+    // Jo URL ma ?title= aapyu hoy to ae, baki auto-fetch thase
+    const rawTitle = url.searchParams.get("title") || (await getAutoTitle(cleanTT));
+    const pageTitle = rawTitle
+      ? `${escapeHTML(rawTitle)} | Filmyduniya66`
+      : "Filmyduniya66";
 
     const embedUrl = `${PLAYER_DOMAIN}/${cleanTT}`;
 
@@ -36,7 +92,8 @@ export default {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${safeTitle} | Filmyduniya66</title>
+<title>${pageTitle}</title>
+<meta property="og:title" content="${pageTitle}">
 <style>
 * {
   margin: 0;
