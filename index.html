@@ -1,215 +1,167 @@
-const OWNER = "Filmyduniya66";
-const REPO = "Thala66-Player";
-const BRANCH = "main";
-const BASE_PATH = "Movies/Hollywood Movies/MCU Collection";
-
-// Jo koi bija WebView worker par redirect karvu hoy to niche link muko.
-// Example: "https://tamaro-webview-worker.workers.dev/?url="
-// Khali ("") rakhsho to aa j Worker ni andar WebView khulshe.
-const EXTERNAL_WEBVIEW_BASE = "";
+const PLAYER_DOMAIN = "https://onlyembed.sbs";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request) {
     const url = new URL(request.url);
 
-    // 1. WebView / Redirect Route
-    if (url.pathname === "/view") {
-      const filePath = url.searchParams.get("file");
-      if (!filePath || filePath.includes("..")) {
-        return new Response("Invalid file path", { status: 400 });
-      }
+    // IMDb ID path (/tt5433140) athva query (?id=tt5433140) mathi medvo
+    const tt =
+      url.pathname.split("/").filter(Boolean)[0] ||
+      url.searchParams.get("id");
 
-      const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encodePath(filePath)}`;
-
-      // Jo external WebView worker set karyo hoy to tya redirect karo
-      if (EXTERNAL_WEBVIEW_BASE) {
-        return Response.redirect(EXTERNAL_WEBVIEW_BASE + encodeURIComponent(rawUrl), 302);
-      }
-
-      // Nahitar aa j Worker ma direct HTML WebView render karo
-      const res = await fetch(rawUrl, {
-        cf: { cacheTtl: 300, cacheEverything: true }
-      });
-
-      if (!res.ok) {
-        return new Response("File not found on GitHub.", { status: 404 });
-      }
-
-      const isHtml = /\.html?$/i.test(filePath);
-      const headers = new Headers();
-      headers.set("Content-Type", isHtml ? "text/html; charset=utf-8" : "text/plain; charset=utf-8");
-      headers.set("Cache-Control", "public, max-age=300");
-      headers.set("Access-Control-Allow-Origin", "*");
-
-      return new Response(res.body, { status: 200, headers });
-    }
-
-    // 2. Index Page Route
-    let currentDir = url.searchParams.get("dir") || BASE_PATH;
-    if (!currentDir.startsWith(BASE_PATH) || currentDir.includes("..")) {
-      currentDir = BASE_PATH;
-    }
-
-    const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodePath(currentDir)}?ref=${BRANCH}`;
-    const apiHeaders = {
-      "User-Agent": "THALA66-MCU-Index-Worker",
-      "Accept": "application/vnd.github.v3+json"
-    };
-
-    // Optional: Rate limit bachavva mate Worker Settings ma GITHUB_TOKEN add kari shakay
-    if (env && env.GITHUB_TOKEN) {
-      apiHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
-    }
-
-    const apiRes = await fetch(apiUrl, {
-      headers: apiHeaders,
-      cf: { cacheTtl: 300, cacheEverything: true }
-    });
-
-    if (!apiRes.ok) {
+    if (!/^tt\d+$/i.test(tt || "")) {
       return new Response(
-        `GitHub API Error (${apiRes.status}): Folder path check karo athva rate limit puru thai gayu hashe.`,
-        { status: apiRes.status, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+        "Invalid IMDb ID. Example: /tt5433140",
+        {
+          status: 400,
+          headers: { "content-type": "text/plain; charset=UTF-8" }
+        }
       );
     }
 
-    const items = await apiRes.json();
-    if (!Array.isArray(items)) {
-      return new Response("Folder data nathi malyu.", { status: 500 });
+    const cleanTT = tt.toLowerCase();
+    const rawTitle = url.searchParams.get("title") || cleanTT;
+    const safeTitle = rawTitle.replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
+
+    const embedUrl = `${PLAYER_DOMAIN}/${cleanTT}`;
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${safeTitle} | Filmyduniya66</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+.player-wrap {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  isolation: isolate;
+}
+iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  z-index: 1;
+}
+.watermark {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: calc(62px + env(safe-area-inset-bottom));
+  z-index: 99999;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateZ(0);
+  will-change: transform;
+}
+@media (orientation: landscape) {
+  .watermark {
+    left: max(22px, env(safe-area-inset-left));
+    bottom: calc(54px + env(safe-area-inset-bottom));
+    font-size: 12px;
+  }
+}
+.fs-btn {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 99999;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateZ(0);
+}
+</style>
+</head>
+<body>
+<div class="player-wrap" id="playerWrap">
+  <iframe
+    src="${embedUrl}"
+    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+
+  <div class="watermark">Filmyduniya66</div>
+
+  <button class="fs-btn" id="fsBtn" type="button" title="Fullscreen">⛶</button>
+</div>
+
+<script>
+const wrap = document.getElementById("playerWrap");
+const fsBtn = document.getElementById("fsBtn");
+
+fsBtn.addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (wrap.requestFullscreen) {
+        await wrap.requestFullscreen();
+      } else if (wrap.webkitRequestFullscreen) {
+        wrap.webkitRequestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+    } else {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
     }
-
-    // Folders upar ane HTML files niche alphabetically sort karo
-    const folders = items
-      .filter((i) => i.type === "dir")
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-    const htmlFiles = items
-      .filter((i) => i.type === "file" && /\.html?$/i.test(i.name))
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-    const isSubDir = currentDir !== BASE_PATH;
-    const parentDir = currentDir.split("/").slice(0, -1).join("/");
-
-    const html = renderIndexPage({
-      folders,
-      htmlFiles,
-      currentDir,
-      isSubDir,
-      parentDir
-    });
+  } catch (e) {}
+});
+</script>
+</body>
+</html>`;
 
     return new Response(html, {
       status: 200,
       headers: {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=180"
+        "content-type": "text/html; charset=UTF-8",
+        "cache-control": "public, max-age=300"
       }
     });
   }
 };
-
-function encodePath(path) {
-  return path
-    .split("/")
-    .filter(Boolean)
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function renderIndexPage({ folders, htmlFiles, currentDir, isSubDir, parentDir }) {
-  const folderName = currentDir.split("/").pop();
-
-  const folderCards = folders
-    .map(
-      (f) => `
-      <a class="card folder" href="/?dir=${encodeURIComponent(f.path)}" data-name="${escapeHtml(f.name.toLowerCase())}">
-        <span class="icon">📁</span>
-        <span class="title">${escapeHtml(f.name)}</span>
-        <span class="badge">Folder</span>
-      </a>`
-    )
-    .join("");
-
-  const movieCards = htmlFiles
-    .map((f) => {
-      const cleanName = f.name.replace(/\.html?$/i, "");
-      return `
-      <a class="card movie" href="/view?file=${encodeURIComponent(f.path)}" data-name="${escapeHtml(cleanName.toLowerCase())}">
-        <span class="icon">🎬</span>
-        <span class="title">${escapeHtml(cleanName)}</span>
-        <span class="badge play">Watch</span>
-      </a>`;
-    })
-    .join("");
-
-  const backButton = isSubDir
-    ? `<a class="back-btn" href="/?dir=${encodeURIComponent(parentDir)}">⬅ Back</a>`
-    : "";
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THALA66 - ${escapeHtml(folderName)}</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0b0d14; color: #f1f5f9; min-height: 100vh; padding: 20px 14px; }
-    .container { max-width: 780px; margin: 0 auto; }
-    .header { text-align: center; margin-bottom: 20px; }
-    .header h1 { font-size: 1.5rem; color: #facc15; letter-spacing: 0.5px; }
-    .header p { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
-    .top-bar { display: flex; gap: 10px; margin-bottom: 18px; }
-    .search { flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid #262c3d; background: #141824; color: #fff; font-size: 0.95rem; outline: none; }
-    .search:focus { border-color: #e11d48; }
-    .back-btn { display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px; background: #1e293b; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #141824; border: 1px solid #1f2638; border-radius: 12px; text-decoration: none; color: #f8fafc; transition: 0.2s; }
-    .card:hover { border-color: #e11d48; background: #1a2030; transform: translateY(-1px); }
-    .icon { font-size: 1.25rem; }
-    .title { flex: 1; font-size: 0.98rem; font-weight: 500; word-break: break-word; }
-    .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #cbd5e1; font-weight: 600; }
-    .badge.play { background: #e11d48; color: #fff; }
-    .empty { text-align: center; color: #64748b; padding: 30px 0; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>🔥 THALA66 MARVEL COLLECTION</h1>
-      <p>${escapeHtml(folderName)} (${htmlFiles.length} Movies${folders.length ? ` • ${folders.length} Folders` : ""})</p>
-    </div>
-
-    <div class="top-bar">
-      ${backButton}
-      <input id="search" class="search" type="text" placeholder="Movie search karo..." />
-    </div>
-
-    <div class="list" id="list">
-      ${folderCards}
-      ${movieCards}
-      ${!folders.length && !htmlFiles.length ? '<div class="empty">Aa folder ma koi HTML file nathi mali.</div>' : ""}
-    </div>
-  </div>
-
-  <script>
-    const searchInput = document.getElementById("search");
-    const cards = document.querySelectorAll(".card");
-    searchInput.addEventListener("input", () => {
-      const q = searchInput.value.trim().toLowerCase();
-      cards.forEach((card) => {
-        card.style.display = card.dataset.name.includes(q) ? "flex" : "none";
-      });
-    });
-  </script>
-</body>
-</html>`;
-}
