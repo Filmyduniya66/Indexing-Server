@@ -1,5 +1,90 @@
 [
   {
+    "id": "tt11343600",
+    "title": "Brand New Cherry Flavor",
+    "year": 2021,
+    "type": "series",
+    "genres": [
+      "Drama",
+      "Mystery",
+      "Sci-Fi & Fantasy"
+    ],
+    "languages": [
+      "English",
+      "Hindi"
+    ],
+    "poster": "https://image.tmdb.org/t/p/w342/cX4acZbi2l4v051NJZfonqY0E3X.jpg",
+    "industry": "Hollywood"
+  },
+  {
+    "id": "tt31702041",
+    "title": "Perfect Family",
+    "year": 2025,
+    "type": "series",
+    "genres": [
+      "Drama",
+      "Family"
+    ],
+    "languages": [
+      "Hindi"
+    ],
+    "poster": "https://image.tmdb.org/t/p/w342/4HZCp7StTidUMJvty4fZ2VJaQgm.jpg",
+    "industry": "Bollywood"
+  },
+  {
+    "id": "tt8690776",
+    "title": "Sky Rojo",
+    "year": 2023,
+    "type": "series",
+    "genres": [
+      "Action & Adventure",
+      "Crime",
+      "Drama"
+    ],
+    "languages": [
+      "English",
+      "Hindi",
+      "Spanish"
+    ],
+    "poster": "https://image.tmdb.org/t/p/w342/vu2uJEdX3UPcF8NC6wvBXGcsDJ4.jpg"
+  },
+  {
+    "id": "tt0445883",
+    "title": "Koffee with Karan",
+    "year": 2026,
+    "type": "series",
+    "genres": [
+      "Talk"
+    ],
+    "languages": [
+      "English",
+      "Hindi"
+    ],
+    "poster": "https://image.tmdb.org/t/p/w342/xyaDqO917xzA0iQwtdMPHC5oJVV.jpg",
+    "industry": "Bollywood"
+  },
+  {
+    "id": "tt31812476",
+    "title": "Beast Games",
+    "year": 2026,
+    "type": "series",
+    "genres": [
+      "Reality"
+    ],
+    "languages": [
+      "English",
+      "Hindi",
+      "Tamil",
+      "Telugu",
+      "Malayalam",
+      "Marathi",
+      "Bengali",
+      "Punjabi"
+    ],
+    "poster": "https://image.tmdb.org/t/p/w342/pxuXTR0iyBm2bMVzP5U9W9JA1JF.jpg",
+    "industry": "Hollywood"
+  },
+  {
     "id": "tt15553922",
     "title": "Juvenile Justice",
     "year": 2022,
@@ -452,27 +537,6 @@
     "poster": "https://image.tmdb.org/t/p/w342/hs72cJXRYay3kuZaEiHB0EYhQtJ.jpg"
   },
   {
-    "id": "tt31812476",
-    "title": "Beast Games",
-    "year": 2026,
-    "type": "series",
-    "genres": [
-      "Reality"
-    ],
-    "languages": [
-      "English",
-      "Hindi",
-      "Tamil",
-      "Telugu",
-      "Malayalam",
-      "Marathi",
-      "Bengali",
-      "Punjabi"
-    ],
-    "poster": "https://image.tmdb.org/t/p/w342/pxuXTR0iyBm2bMVzP5U9W9JA1JF.jpg",
-    "industry": "Hollywood"
-  },
-  {
     "id": "tt44981510",
     "title": "On Your Ground",
     "year": 2026,
@@ -505,21 +569,6 @@
       "German"
     ],
     "poster": "https://image.tmdb.org/t/p/w342/mTNtzdhe4KNuySkTwTY1rHoniEz.jpg"
-  },
-  {
-    "id": "tt0445883",
-    "title": "Koffee with Karan",
-    "year": 2026,
-    "type": "series",
-    "genres": [
-      "Talk"
-    ],
-    "languages": [
-      "English",
-      "Hindi"
-    ],
-    "poster": "https://image.tmdb.org/t/p/w342/xyaDqO917xzA0iQwtdMPHC5oJVV.jpg",
-    "industry": "Bollywood"
   },
   {
     "id": "tt7221388",
