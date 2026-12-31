@@ -1,51 +1,44 @@
 const PLAYER_DOMAIN = "https://onlyembed.sbs";
 const STREAMX_API = "https://api.streamx.qzz.io";
 
-async function fetchJSONWithTimeout(url, ms = 2000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { "User-Agent": "Mozilla/5.0" },
-      cf: { cacheTtl: 86400, cacheEverything: true }
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (e) {
-    return null;
-  } finally {
-    clearTimeout(timer);
+const REPO_OWNER = "Filmyduniya66";
+const REPO_REPO = "Thala66-Player";
+const REPO_BRANCH = "main";
+const ROOT_FOLDERS = ["Movies", "Web Series"];
+
+const CIPHER_KEY = "fd66";
+
+function decodeTT(hex) {
+  if (!/^[0-9a-f]{10,24}$/i.test(hex || "")) return "";
+  let out = "";
+  for (let i = 0; i < hex.length; i += 2) {
+    const b = parseInt(hex.slice(i, i + 2), 16);
+    out += String.fromCharCode(b ^ CIPHER_KEY.charCodeAt((i / 2) % CIPHER_KEY.length));
   }
+  return /^\d{5,}$/.test(out) ? "tt" + out : "";
 }
 
-async function getAutoTitle(tt) {
-  // 1. Primary: IMDb Suggestion API (Movie ane Web Series banne mate 1 j call)
-  const imdb = await fetchJSONWithTimeout(
-    `https://v3.sg.media-imdb.com/suggestion/t/${tt}.json`,
-    2000
-  );
-  if (imdb && Array.isArray(imdb.d) && imdb.d.length) {
-    const match = imdb.d.find(x => String(x.id || "").toLowerCase() === tt) || imdb.d[0];
-    if (match && match.l) {
-      return match.y ? `${match.l} (${match.y})` : match.l;
-    }
-  }
+function makeSlug(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "movie";
+}
 
-  // 2. Fallback: StreamX API (Movie & Series)
-  for (const type of ["movie", "series"]) {
-    const data = await fetchJSONWithTimeout(
-      `${STREAMX_API}/meta/${type}/${tt}`,
-      1800
-    );
-    const meta = data && data.meta;
-    if (meta && meta.name) {
-      const year = String(meta.releaseInfo || "").match(/\d{4}/)?.[0];
-      return year ? `${meta.name} (${year})` : meta.name;
-    }
-  }
+function slugToTitle(slug) {
+  return String(slug || "")
+    .replace(/-+/g, " ")
+    .replace(/\b\w/g, c => c.toUpperCase())
+    .trim();
+}
 
-  return "";
+function extractTT(val) {
+  const m = String(val || "").match(/\b(tt\d{5,})\b/i);
+  return m ? m[1].toLowerCase() : "";
+}
+
+function encodePath(p) {
+  return String(p || "").split("/").map(encodeURIComponent).join("/");
 }
 
 function escapeHTML(str) {
@@ -58,33 +51,258 @@ function escapeHTML(str) {
   }[c]));
 }
 
+async function fetchJSONWithTimeout(url, ms = 2500, cacheTtl = 86400, extraHeaders = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "Mozilla/5.0", ...extraHeaders },
+      cf: { cacheTtl, cacheEverything: true }
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getAutoTitle(tt) {
+  const imdb = await fetchJSONWithTimeout(
+    `https://v3.sg.media-imdb.com/suggestion/t/${tt}.json`,
+    2000,
+    86400
+  );
+  if (imdb && Array.isArray(imdb.d) && imdb.d.length) {
+    const match = imdb.d.find(x => String(x.id || "").toLowerCase() === tt) || imdb.d[0];
+    if (match && match.l) {
+      return match.y ? `${match.l} (${match.y})` : match.l;
+    }
+  }
+
+  for (const type of ["movie", "series"]) {
+    const data = await fetchJSONWithTimeout(
+      `${STREAMX_API}/meta/${type}/${tt}`,
+      1800,
+      86400
+    );
+    const meta = data && data.meta;
+    if (meta && meta.name) {
+      const year = String(meta.releaseInfo || "").match(/\d{4}/)?.[0];
+      return year ? `${meta.name} (${year})` : meta.name;
+    }
+  }
+  return "";
+}
+
+function findTTBySlugInData(data, targetSlug) {
+  if (!data || typeof data !== "object") return null;
+
+  const checkObj = (obj) => {
+    if (!obj || typeof obj !== "object") return null;
+    const tt =
+      extractTT(obj.tt) ||
+      extractTT(obj.ttId) ||
+      extractTT(obj.tt_id) ||
+      extractTT(obj.imdb) ||
+      extractTT(obj.imdbId) ||
+      extractTT(obj.id) ||
+      extractTT(obj.url);
+    if (!tt) return null;
+
+    const rawName =
+      obj.title ||
+      obj.name ||
+      (obj.path ? String(obj.path).split("/").pop().replace(/\.html?$/i, "") : "");
+    if (!rawName) return null;
+
+    const candidates = [
+      makeSlug(rawName),
+      obj.year ? makeSlug(`${rawName} ${obj.year}`) : ""
+    ].filter(Boolean);
+
+    if (candidates.includes(targetSlug)) {
+      return { tt, title: rawName };
+    }
+    return null;
+  };
+
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      const found = checkObj(item);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  for (const v of Object.values(data)) {
+    if (Array.isArray(v) || (v && typeof v === "object")) {
+      const found = checkObj(v) || findTTBySlugInData(v, targetSlug);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+async function getRepoJsonPaths() {
+  const isAllowedJson = (p) =>
+    ROOT_FOLDERS.some(r => p.toLowerCase().startsWith(r.toLowerCase() + "/")) &&
+    /\.json$/i.test(p);
+
+  const tree = await fetchJSONWithTimeout(
+    `https://api.github.com/repos/${REPO_OWNER}/${REPO_REPO}/git/trees/${REPO_BRANCH}?recursive=1`,
+    2500,
+    120,
+    { "Accept": "application/vnd.github+json" }
+  );
+  if (tree && Array.isArray(tree.tree)) {
+    const paths = tree.tree
+      .filter(x => x.type === "blob")
+      .map(x => String(x.path || "").replace(/^\/+/, ""))
+      .filter(isAllowedJson);
+    if (paths.length) return paths;
+  }
+
+  const flat = await fetchJSONWithTimeout(
+    `https://data.jsdelivr.com/v1/packages/gh/${REPO_OWNER}/${REPO_REPO}@${REPO_BRANCH}?structure=flat`,
+    2500,
+    120
+  );
+  return ((flat && flat.files) || [])
+    .map(f => String(f.name || "").replace(/^\/+/, ""))
+    .filter(isAllowedJson);
+}
+
+async function resolveSlugToTT(slug) {
+  const targetSlug = makeSlug(slug);
+
+  // 1. Check Thala66-Player Movies/ & Web Series/ JSON files
+  try {
+    const jsonPaths = await getRepoJsonPaths();
+    if (jsonPaths.length) {
+      const payloads = await Promise.all(
+        jsonPaths.map(p =>
+          fetchJSONWithTimeout(
+            `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_REPO}/${REPO_BRANCH}/${encodePath(p)}`,
+            2500,
+            120
+          )
+        )
+      );
+      for (const json of payloads) {
+        const hit = findTTBySlugInData(json, targetSlug);
+        if (hit) return hit;
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback: IMDb / StreamX search by movie name
+  const yearMatch = targetSlug.match(/(?:^|-)((?:19|20)\d{2})$/);
+  const year = yearMatch ? yearMatch[1] : "";
+  const queryTitle = (year ? targetSlug.slice(0, -(year.length + 1)) : targetSlug)
+    .replace(/-+/g, " ")
+    .trim();
+
+  if (queryTitle) {
+    const firstChar = queryTitle[0].toLowerCase().replace(/[^a-z0-9]/, "a");
+    const imdb = await fetchJSONWithTimeout(
+      `https://v3.sg.media-imdb.com/suggestion/${firstChar}/${encodeURIComponent(queryTitle)}.json`,
+      2500,
+      3600
+    );
+    if (imdb && Array.isArray(imdb.d)) {
+      const ttItems = imdb.d.filter(x => /^tt\d+$/i.test(x.id || ""));
+      const exact = (year && ttItems.find(x => String(x.y) === year)) || ttItems[0];
+      if (exact) {
+        return {
+          tt: exact.id.toLowerCase(),
+          title: exact.y ? `${exact.l} (${exact.y})` : exact.l
+        };
+      }
+    }
+
+    for (const type of ["movie", "series"]) {
+      const res = await fetchJSONWithTimeout(
+        `${STREAMX_API}/search?q=${encodeURIComponent(queryTitle)}&type=${type}`,
+        2500,
+        3600
+      );
+      const metas = (res && res.metas) || [];
+      const exact = (year && metas.find(m => String(m.releaseInfo || "").includes(year))) || metas[0];
+      if (exact && /^tt\d+$/i.test(exact.id || "")) {
+        const y = String(exact.releaseInfo || "").match(/\d{4}/)?.[0];
+        return {
+          tt: exact.id.toLowerCase(),
+          title: y ? `${exact.name} (${y})` : exact.name
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    const parts = url.pathname.split("/").filter(Boolean);
 
-    // IMDb ID path (/tt5433140) athva query (?id=tt5433140) mathi medvo
-    const tt =
-      url.pathname.split("/").filter(Boolean)[0] ||
-      url.searchParams.get("id");
+    let cleanTT = "";
+    let resolvedTitle = url.searchParams.get("title") || "";
+    let urlSlug = "";
 
-    if (!/^tt\d+$/i.test(tt || "")) {
-      return new Response(
-        "Invalid IMDb ID. Example: /tt5433140",
-        {
-          status: 400,
-          headers: { "content-type": "text/plain; charset=UTF-8" }
-        }
-      );
+    // 1. Encoded token (?v=...)
+    const token = url.searchParams.get("v");
+    if (token) {
+      cleanTT = decodeTT(token);
     }
 
-    const cleanTT = tt.toLowerCase();
+    // 2. Clean URL: /watch/aakasam-lo-oka-tara-2026
+    if (parts[0] === "watch" && parts[1]) {
+      urlSlug = decodeURIComponent(parts[1]);
+      if (!cleanTT) {
+        const hit = await resolveSlugToTT(urlSlug);
+        if (hit) {
+          cleanTT = hit.tt;
+          if (!resolvedTitle) resolvedTitle = hit.title;
+        }
+      }
+    }
 
-    // Jo URL ma ?title= aapyu hoy to ae, baki auto-fetch thase
-    const rawTitle = url.searchParams.get("title") || (await getAutoTitle(cleanTT));
-    const pageTitle = rawTitle
-      ? `${escapeHTML(rawTitle)} | Filmyduniya66`
+    // 3. Direct /tt33044571 or ?id=tt33044571 -> auto hides tt ID in browser bar
+    if (!cleanTT) {
+      const direct = parts[0] || url.searchParams.get("id") || "";
+      if (/^tt\d+$/i.test(direct)) {
+        cleanTT = direct.toLowerCase();
+      } else if (parts[0] && parts[0] !== "favicon.ico") {
+        urlSlug = decodeURIComponent(parts[0]);
+        const hit = await resolveSlugToTT(urlSlug);
+        if (hit) {
+          cleanTT = hit.tt;
+          if (!resolvedTitle) resolvedTitle = hit.title;
+        }
+      }
+    }
+
+    if (!/^tt\d+$/i.test(cleanTT)) {
+      return new Response("Movie not found.", {
+        status: 404,
+        headers: { "content-type": "text/plain; charset=UTF-8" }
+      });
+    }
+
+    if (!resolvedTitle) {
+      resolvedTitle = (await getAutoTitle(cleanTT)) || (urlSlug ? slugToTitle(urlSlug) : "");
+    }
+
+    const pageTitle = resolvedTitle
+      ? `${escapeHTML(resolvedTitle)} | Filmyduniya66`
       : "Filmyduniya66";
 
+    const cleanSlug = makeSlug(urlSlug || resolvedTitle || "movie");
+    const cleanPath = `/watch/${cleanSlug}`;
     const embedUrl = `${PLAYER_DOMAIN}/${cleanTT}`;
 
     const html = `<!DOCTYPE html>
@@ -94,6 +312,13 @@ export default {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${pageTitle}</title>
 <meta property="og:title" content="${pageTitle}">
+<script>
+try {
+  if (location.pathname !== ${JSON.stringify(cleanPath)} || location.search) {
+    history.replaceState(null, "", ${JSON.stringify(cleanPath)});
+  }
+} catch (e) {}
+</script>
 <style>
 * {
   margin: 0;
