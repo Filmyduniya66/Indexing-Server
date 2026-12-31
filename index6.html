@@ -81,12 +81,15 @@ button,input,a{font:inherit;color:inherit}
 .sub-empty{font-size:12px;color:#6c7a96;padding:6px 10px}
 
 .container{max-width:1180px;margin:auto;padding:12px 12px 0}
-.latest-section{margin:6px 0 22px}
+.latest-section,.industry-row{margin:6px 0 22px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .section-title{font-size:1.05rem;font-weight:800;color:#f8fafc;display:flex;align-items:center;gap:8px;min-width:0}
+.row-pill-count{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#161f33;border:1px solid #26324d;color:#9eb0cf}
 .section-count{font-size:12px;color:#8e9bb6;white-space:nowrap;font-weight:600}
-.latest-controls{display:flex;align-items:center;gap:6px}
+.latest-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .slider-arrow{background:#161e30;color:var(--amber);border:1px solid #293550;border-radius:8px;width:30px;height:28px;cursor:pointer;font-size:12px}
+.view-all-btn{background:#161e30;color:var(--amber);border:1px solid #293550;border-radius:8px;padding:0 10px;height:28px;cursor:pointer;font-size:11.5px;font-weight:700;white-space:nowrap}
+.view-all-btn:hover{background:var(--amber);color:#0b0d14;border-color:var(--amber)}
 .latest-slider{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
 .latest-slider::-webkit-scrollbar{display:none}
 .latest-slider .movie-card{flex:0 0 132px;scroll-snap-align:start}
@@ -179,13 +182,13 @@ button,input,a{font:inherit;color:inherit}
 
 <div class="drawer-divider"></div>
 
+<div class="acc-group open" id="accIndustryGroup">
+<button class="acc-header"><span>⬡ Industry</span><span class="acc-chev">⌄</span></button>
+<div class="acc-body" id="accIndustry"></div>
+</div>
 <div class="acc-group" id="accCategoriesGroup">
 <button class="acc-header"><span>◆ Categories</span><span class="acc-chev">⌄</span></button>
 <div class="acc-body" id="accCategories"></div>
-</div>
-<div class="acc-group" id="accIndustryGroup">
-<button class="acc-header"><span>⬡ Industry</span><span class="acc-chev">⌄</span></button>
-<div class="acc-body" id="accIndustry"></div>
 </div>
 <div class="acc-group" id="accLanguagesGroup">
 <button class="acc-header"><span>文 Languages</span><span class="acc-chev">⌄</span></button>
@@ -208,7 +211,7 @@ button,input,a{font:inherit;color:inherit}
 </div>
 <div class="search-wrap">
 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
-<input class="search" id="search" placeholder="Title, year, genre, language...">
+<input class="search" id="search" placeholder="Title, year, Bollywood, Hollywood, South, genre...">
 <button class="search-clear" id="searchClear">×</button>
 </div>
 <div class="chip-bar" id="chipBar"></div>
@@ -226,6 +229,8 @@ button,input,a{font:inherit;color:inherit}
 </div>
 <div id="latestSlider" class="latest-slider"></div>
 </section>
+
+<div id="industrySections" class="hidden"></div>
 
 <div class="section-head" id="mainHead">
 <div class="section-title"><span id="sectionTitle">Now Playing</span><button class="filter-pill-reset hidden" id="clearFilterBtn">Reset</button></div>
@@ -278,13 +283,27 @@ const API_BASES=[
 "https://streamx-api.pages.dev"
 ];
 
-const CACHE_KEY="fd66_indexing_data_v1";
+const CACHE_KEY="fd66_indexing_data_v2";
 const POSTER_KEY="fd66_streamx_v3";
 const WATCHLIST_KEY="fd66_watchlist_v1";
 const TTL=2*60*1000;
 
 const LATEST_SLIDER_LIMIT=15;
+const INDUSTRY_SLIDER_LIMIT=15;
 const PAGE_SIZE=30;
+const PRIMARY_INDUSTRIES=["Bollywood","Hollywood","South"];
+
+/* BUILT-IN INDUSTRY MAP FOR movies.json (Bollywood / Hollywood / South / Other) */
+const INDUSTRY_TT_GROUPS={
+Bollywood:"tt28228084,tt27988879,tt27502523,tt1093370,tt27811608,tt32378175,tt38866383,tt9123066,tt46065968,tt32308617,tt15433600,tt33321821,tt40039371,tt31806773,tt52595848,tt38354266,tt33529930,tt13751694,tt6173990,tt4635372,tt18411490,tt32058735,tt13878694,tt28773062,tt40855841,tt39139925,tt33014583,tt11027830,tt27995594,tt27510174,tt27757805,tt27852049,tt9052870,tt27922706,tt26229612,tt21108804,tt28494851,tt34375721,tt27996020,tt28754073,tt28142095,tt35727678,tt30007502,tt30387012,tt32245870,tt39664733,tt33054858,tt37544992,tt4262516,tt15501640,tt4430212,tt11314148,tt1020937,tt33538438,tt29540862,tt15354916,tt39390582,tt8011276,tt36823912,tt40628210,tt19132352,tt1639426,tt5690142,tt11027850,tt39632269,tt30447822,tt37333137,tt10543680,tt7853242,tt1805263,tt10324144,tt3175038,tt2073070,tt3678782,tt27050858,tt26694732,tt51547104,tt44276076,tt37809949,tt36300841,tt28037987,tt32634611,tt37200939,tt10062614,tt34498564,tt34339725,tt40566596,tt24226306,tt6129302,tt35064672,tt32389930,tt27425164,tt39667834,tt27989067,tt8439854,tt26225118,tt23849204,tt39631280",
+Hollywood:"tt21357150,tt38773219,tt2557490,tt17024450,tt3766354,tt0455944,tt1355644,tt1649418,tt13314558,tt5442430,tt4876134,tt14309446,tt11057644,tt2990140,tt36591419,tt13603966,tt36408401,tt6264654,tt24870072,tt12747748,tt0948470,tt14371256,tt35309713,tt11464826,tt1375666,tt2321555,tt51000136,tt0120338,tt12361974,tt35856037,tt39219651,tt32338669,tt18270542,tt2274648,tt13186482,tt26757462,tt0167190,tt6105098,tt0454921,tt5433140,tt1714203,tt11389872,tt3450958,tt2103281,tt1318514,tt1201607,tt0926084,tt0417741,tt0373889,tt0330373,tt0304141,tt0295297,tt0241527,tt1488555,tt0167261,tt0167260,tt0120737,tt0119643,tt36304003,tt0119217,tt4154664,tt31176520,tt26743210,tt3359350,tt22004344,tt4729430,tt7097896,tt2386490,tt0126029,tt1646971,tt37593192,tt0892769,tt31192372,tt4357198,tt16366836,tt1270797,tt20969586,tt10676048,tt0356910,tt6791350,tt10954600,tt15574124,tt9114286,tt3480822,tt10872600,tt9032400,tt5095030,tt35866986,tt2250912,tt4154756,tt36958376,tt32434379,tt3896198,tt0478970,tt2015381,tt0848228,tt0800080,tt7979580,tt34890576,tt0437086,tt13654226,tt34691287,tt1726592,tt8579674,tt16995302,tt9603208,tt31036941,tt5950044,tt30017619,tt3402138,tt28996126,tt13609648,tt31170389,tt2226417,tt32393988,tt5726086,tt26443616,tt13405778,tt11378946,tt3195644,tt14641788,tt1591095,tt9619824,tt7846844,tt32278481,tt17717416,tt5848272,tt1485796,tt0383574,tt1298650,tt0449088,tt1790809,tt27419420,tt0325980,tt30850718,tt4633694,tt0360717,tt10954652,tt0804516,tt1519461,tt0114436,tt16311594,tt36413910,tt31227572,tt2769184,tt36893729,tt37510326,tt1211837,tt39316936,tt14413964,tt0770828,tt26452781,tt6611324,tt6215522,tt31844586,tt14846026,tt33764258,tt9419884,tt32430579,tt29256561,tt15239678,tt37287335,tt38213251,tt1160419,tt4154796,tt8879928,tt7069210,tt22898462,tt1457767,tt3065204,tt10545296,tt1951266,tt1951265,tt1951264,tt36586020,tt22084616,tt1392170,tt33397980,tt36583977,tt27681354,tt34564059,tt7526136,tt32261958,tt35538033,tt13611778,tt35672862,tt34206385,tt14513804,tt3498820,tt16280138,tt36042156,tt14539740,tt37654096,tt37853455,tt5034838,tt3741700,tt0831387,tt0499549,tt15326988,tt1757678,tt0468569,tt1219827,tt9362722,tt43655467,tt31349844,tt1981128,tt1190080,tt12042730,tt1825683,tt32141377,tt15047880,tt3890160,tt0816692,tt9663764,tt1477834,tt10648342,tt3501632,tt1981115,tt0800369,tt15314262,tt7126948,tt0451279,tt14948432,tt0816711,tt9376612,tt0117060,tt29714073,tt6263850,tt2527338,tt1843866,tt1440129,tt5463162,tt1431045,tt2802144,tt7181546,tt32357218,tt0458339,tt31049299,tt6320628,tt0145487,tt2119532,tt2395427,tt1300854,tt1228705,tt0371746,tt4477536,tt0137523,tt0068646,tt0111161,tt26657236,tt17490712",
+South:"tt27730178,tt33044571,tt34959070,tt23549436,tt29606517,tt30007748,tt25405130,tt37501035,tt28870064,tt28666886,tt39379564,tt26324936,tt9872558,tt27219011,tt41296534,tt38123579,tt37501891,tt52803314,tt16539454,tt33083436,tt13470278,tt0366180,tt15029754,tt15433956,tt13927994,tt8178634,tt21935200,tt23790602,tt9558468,tt33056753,tt39131708,tt28377779,tt12735488,tt26997803,tt27510257,tt13130400,tt32592802,tt29461220,tt15380608,tt32495687,tt22036406,tt29383379,tt9179430,tt14209618,tt24330430,tt32539176,tt32135710,tt10505918,tt23804696,tt32065993,tt31969600,tt31945132,tt34915705,tt28479285,tt14177202,tt35124777,tt26758372,tt38265603,tt32909364,tt25433734,tt10290116,tt23846482,tt29471661,tt33294533,tt36931506,tt27235882,tt33949346,tt23490324,tt30818546,tt32161505,tt27441481,tt33291871,tt24060892,tt35019435,tt35624287,tt28508934,tt33029024,tt32175880,tt30858568,tt33372494,tt35144943,tt38202962,tt36587142,tt8388508,tt33500164,tt34159694,tt4981966,tt6734984,tt33088719,tt24330464,tt9633480,tt39122419,tt36628923,tt37049996,tt14338246,tt38693888,tt40720168,tt11091572,tt31593809,tt30460421,tt8142672,tt33245761,tt37541677,tt29959401,tt33412884,tt38781091,tt37458495,tt39385419,tt27263807,tt37079110,tt35254624,tt37161651,tt35448218,tt28961625,tt37458112,tt37737315,tt35518410,tt33988385,tt15327088,tt9389998,tt30768979,tt37645628,tt10698680,tt7838252,tt39378361,tt35682855,tt41740111,tt36915004,tt33381528,tt34365591,tt36451817,tt26439764,tt38916037,tt32324552,tt33318732,tt35019998,tt15327256,tt30050236,tt30985064,tt18933846,tt34284946,tt15509506,tt38097205,tt41221277,tt39239754,tt31841170,tt33083471,tt22069414,tt39182439,tt35668756,tt32237111,tt5256640,tt26445387,tt35836025,tt37510017,tt42262473,tt33379543,tt39108319,tt12472554,tt34792531,tt32089596,tt25151410,tt4701688,tt35694565,tt11773426,tt31969655,tt2691804,tt32135720,tt11663228,tt33095205,tt7294534,tt39283431,tt30413898,tt10515398,tt35723557,tt37894980,tt35712605,tt37535100,tt7060344,tt22797990,tt28541577,tt36596965",
+Other:"tt39139918,tt44090225,tt34515768,tt21237030,tt13611770,tt38686316,tt38958590,tt33029380,tt37369064,tt33095251,tt36580813,tt26350277,tt39018561,tt0443584,tt20251716,tt0364569,tt30515931,tt47656914,tt39949888,tt29218808,tt39227595,tt41228546,tt34336331,tt41944664,tt38973703,tt39460608,tt43738410,tt49855692,tt30575838,tt44878818,tt28510079,tt21909764,tt33311244,tt38192494,tt43986787,tt43089752,tt40415766,tt39107065,tt27369017,tt32151957,tt35529436,tt21364576,tt34942608,tt35741123,tt39749979,tt35992024,tt37956153,tt37971394,tt14140954,tt35899314,tt33083649,tt34383465,tt37267166,tt16899022,tt13086266,tt33312131,tt37658798,tt38984184,tt39313274,tt39303509,tt36474012,tt18351090,tt39239818,tt43723233,tt36980377,tt50016818,tt36778423,tt34724686,tt27512908,tt40856286,tt33022037,tt26242352,tt39453578,tt45370533,tt44954660,tt41617470,tt31723358,tt23806182,tt37803364,tt33834346,tt36267730,tt36931126,tt44090278,tt26787296,tt32478708,tt23289160,tt2316801,tt36073210,tt32820897,tt10886166,tt12996154,tt21106646,tt38793125,tt38999812,tt37522541,tt37284855,tt9000310,tt38915678,tt37180686,tt43617372"
+};
+const TT_INDUSTRY_MAP=new Map();
+Object.entries(INDUSTRY_TT_GROUPS).forEach(([ind,csv])=>{
+csv.split(",").forEach(id=>{if(id)TT_INDUSTRY_MAP.set(id.trim().toLowerCase(),ind);});
+});
 
 const KNOWN_LANGUAGES=[
 "Hindi","English","Tamil","Telugu","Malayalam","Kannada",
@@ -330,7 +349,7 @@ return /(^|\/|[\s_-])(web[\s_-]*series|series|tv[\s_-]*shows?)(\/|\.json$|$)/i.t
 }
 function toList(val){
 if(Array.isArray(val))return val.map(x=>String(x||"").trim()).filter(Boolean);
-if(typeof val==="string")return val.split(/[,|•/]+/).map(x=>x.trim()).filter(Boolean);
+if(typeof val==="string")return val.split(/[,|•\/]+/).map(x=>x.trim()).filter(Boolean);
 return [];
 }
 function titleCase(s){
@@ -341,6 +360,24 @@ const m=String(val||"").trim().match(/\b(tt\d{5,})\b/i);
 return m?m[1].toLowerCase():"";
 }
 function isTTOnly(s){return /^tt\d{5,}$/i.test(String(s||"").trim());}
+function lookupIndustryByTT(ttId){
+if(!ttId)return "";
+const low=ttId.toLowerCase();
+return TT_INDUSTRY_MAP.get(low)||posterCache["tt:"+low]?.industry||"";
+}
+function inferIndustryFromMeta(meta){
+if(!meta||typeof meta!=="object")return "";
+const country=String(meta.country||meta.facts?.country||"").toLowerCase();
+const lang=String(meta.language||meta.languages||"").toLowerCase();
+if(/tamil|telugu|malayalam|kannada/.test(lang))return "South";
+if(/hindi/.test(lang))return "Bollywood";
+if(/india/.test(country)){
+if(/tamil|telugu|malayalam|kannada/.test(String(meta.description||"").toLowerCase()))return "South";
+return "Bollywood";
+}
+if(/united states|usa|united kingdom|uk|canada|australia/.test(country)||/\benglish\b/.test(lang))return "Hollywood";
+return "";
+}
 
 function parseTitle(name){
 const match=String(name||"").match(/\b(19\d{2}|20\d{2})\b/);
@@ -541,10 +578,15 @@ if(/series|show|tv|season|episode/i.test(typeRaw))isMovie=false;
 else if(/movie|film/i.test(typeRaw))isMovie=true;
 else if(/^web\s*series|^series/i.test(folderRaw))isMovie=false;
 
-/* Normalize display root to Movies or Web Series */
+/* Normalize display root to Movies or Web Series & auto-assign Bollywood/Hollywood/South/Other */
 const rootName=isMovie?"Movies":"Web Series";
 if(!folderRaw)folderRaw=rootName;
 else if(!isDisplayRootPath(folderRaw))folderRaw=rootName+"/"+folderRaw;
+
+if(DISPLAY_ROOTS.some(r=>r.toLowerCase()===folderRaw.toLowerCase())){
+const mappedInd=lookupIndustryByTT(ttId);
+if(mappedInd)folderRaw=rootName+"/"+mappedInd;
+}
 
 const folderParts=folderRaw.split("/").filter(Boolean);
 const cachedMeta=ttId?posterCache["tt:"+ttId.toLowerCase()]:null;
@@ -679,7 +721,6 @@ v.forEach(entry=>addEntry(entry,{hintType:hType,hintFolder:subFolder,isLatestLis
 }
 });
 }else if(extractTT(d.tt||d.ttId||d.imdb||d.imdb_tt_id||d.id||d.url)||d.title||d.name){
-/* Single movie/series JSON object file */
 addEntry(d,{hintType:fileHintType,hintFolder:relDirPath,isLatestList:isLatestFile});
 }else{
 entries.forEach(([k,v])=>{
@@ -787,7 +828,11 @@ const prev=counts.get(key)||{label:seg,count:0};
 prev.count++;counts.set(key,prev);
 });
 });
-return [...counts.values()].sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+const priority=name=>{
+const idx=PRIMARY_INDUSTRIES.findIndex(x=>x.toLowerCase()===name.toLowerCase());
+return idx>=0?idx:99;
+};
+return [...counts.values()].sort((a,b)=>priority(a.label)-priority(b.label)||b.count-a.count||a.label.localeCompare(b.label));
 }
 function buildDrawerFilters(){
 const moviesCount=allItems.filter(x=>x.isMovie).length;
@@ -805,17 +850,17 @@ allFolders.forEach(f=>{
 if(DISPLAY_ROOTS.some(r=>r.toLowerCase()===f.toLowerCase()))return;
 const cnt=allItems.filter(x=>x.folder.toLowerCase()===f.toLowerCase()||x.folder.toLowerCase().startsWith(f.toLowerCase()+"/")).length;
 if(!cnt)return;
-catHtml+=`<button class="sub-item" data-cat-mode="dir" data-cat-val="${esc(f)}">${esc(f.replace(/\//g," › "))}<span class="sub-count">${cnt}</span></button>`;
+catHtml+=`<button class="sub-item ${viewMode==="dir"&&filterValue.toLowerCase()===f.toLowerCase()?"active":""}" data-cat-mode="dir" data-cat-val="${esc(f)}">${esc(f.replace(/\//g," › "))}<span class="sub-count">${cnt}</span></button>`;
 });
 $("accCategories").innerHTML=catHtml;
 
 const industries=getIndustryEntries();
-$("accIndustry").innerHTML=industries.length?industries.map(ind=>`<button class="sub-item" data-cat-mode="industry" data-cat-val="${esc(ind.label)}">${esc(ind.label)}<span class="sub-count">${ind.count}</span></button>`).join(""):'<div class="sub-empty">No categories found</div>';
+$("accIndustry").innerHTML=industries.length?industries.map(ind=>`<button class="sub-item ${viewMode==="industry"&&filterValue.toLowerCase()===ind.label.toLowerCase()?"active":""}" data-cat-mode="industry" data-cat-val="${esc(ind.label)}">${esc(ind.label)}<span class="sub-count">${ind.count}</span></button>`).join(""):'<div class="sub-empty">No categories found</div>';
 
 const langCounts=new Map();
 allItems.forEach(item=>item.languages.forEach(l=>langCounts.set(l,(langCounts.get(l)||0)+1)));
 const langs=[...langCounts.entries()].sort((a,b)=>b[1]-a[1]);
-$("accLanguages").innerHTML=langs.length?langs.map(([lang,cnt])=>`<button class="sub-item" data-cat-mode="language" data-cat-val="${esc(lang)}">${esc(lang)}<span class="sub-count">${cnt}</span></button>`).join(""):'<div class="sub-empty">No language tags found</div>';
+$("accLanguages").innerHTML=langs.length?langs.map(([lang,cnt])=>`<button class="sub-item ${viewMode==="language"&&filterValue.toLowerCase()===lang.toLowerCase()?"active":""}" data-cat-mode="language" data-cat-val="${esc(lang)}">${esc(lang)}<span class="sub-count">${cnt}</span></button>`).join(""):'<div class="sub-empty">No language tags found</div>';
 
 buildGenresAccordion();
 document.querySelectorAll(".sub-item[data-cat-mode]").forEach(btn=>btn.onclick=()=>{navigate(btn.dataset.catMode,btn.dataset.catVal||"");closeDrawer();});
@@ -824,14 +869,54 @@ function buildGenresAccordion(){
 const gCounts=new Map();
 allItems.forEach(item=>getItemGenres(item).forEach(g=>gCounts.set(g,(gCounts.get(g)||0)+1)));
 const genres=[...gCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-$("accGenres").innerHTML=genres.length?genres.map(([g,cnt])=>`<button class="sub-item" data-cat-mode="genre" data-cat-val="${esc(g)}">${esc(g)}<span class="sub-count">${cnt}</span></button>`).join(""):'<div class="sub-empty">Browse posters to load genres</div>';
+$("accGenres").innerHTML=genres.length?genres.map(([g,cnt])=>`<button class="sub-item ${viewMode==="genre"&&filterValue.toLowerCase()===g.toLowerCase()?"active":""}" data-cat-mode="genre" data-cat-val="${esc(g)}">${esc(g)}<span class="sub-count">${cnt}</span></button>`).join(""):'<div class="sub-empty">Browse posters to load genres</div>';
 $("accGenres").querySelectorAll(".sub-item").forEach(btn=>btn.onclick=()=>{navigate("genre",btn.dataset.catVal);closeDrawer();});
 }
 function buildChipBar(){
 const industries=getIndustryEntries().slice(0,8);
-const chips=[{label:"Latest",mode:"latest",val:""},{label:"All",mode:"home",val:""},{label:"Movies",mode:"movies",val:""},{label:"Series",mode:"series",val:""},...industries.map(ind=>({label:ind.label,mode:"industry",val:ind.label}))];
+const chips=[
+{label:"All",mode:"home",val:""},
+{label:"Latest",mode:"latest",val:""},
+...industries.map(ind=>({label:ind.label,mode:"industry",val:ind.label})),
+{label:"Movies",mode:"movies",val:""},
+{label:"Series",mode:"series",val:""}
+];
 $("chipBar").innerHTML=chips.map(c=>`<button class="chip ${(viewMode===c.mode&&(c.val===""||filterValue.toLowerCase()===c.val.toLowerCase()))?"active":""}" data-chip-mode="${esc(c.mode)}" data-chip-val="${esc(c.val)}">${esc(c.label)}</button>`).join("");
 $("chipBar").querySelectorAll(".chip").forEach(btn=>btn.onclick=()=>navigate(btn.dataset.chipMode,btn.dataset.chipVal||""));
+}
+
+/* HOME ROWS FOR BOLLYWOOD, HOLLYWOOD & SOUTH */
+function renderIndustryRows(){
+const wrap=$("industrySections");
+const rows=PRIMARY_INDUSTRIES.map(name=>{
+const items=allItems.filter(x=>x.folderSegments.some(s=>s.toLowerCase()===name.toLowerCase()));
+return {name,items};
+}).filter(r=>r.items.length>0);
+
+if(!rows.length){wrap.innerHTML="";wrap.classList.add("hidden");return;}
+
+wrap.innerHTML=rows.map((row,idx)=>{
+const sliderId="indSlider_"+idx;
+const sorted=[...row.items].sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0)||a.name.localeCompare(b.name));
+return `<section class="industry-row">
+<div class="section-head">
+<div class="section-title">${esc(row.name)} <span class="row-pill-count">${row.items.length}</span></div>
+<div class="latest-controls">
+<button class="view-all-btn" data-open-ind="${esc(row.name)}">View All ›</button>
+<button class="slider-arrow" data-scroll-target="${sliderId}" data-scroll-dir="-1">❮</button>
+<button class="slider-arrow" data-scroll-target="${sliderId}" data-scroll-dir="1">❯</button>
+</div>
+</div>
+<div id="${sliderId}" class="latest-slider">${sorted.slice(0,INDUSTRY_SLIDER_LIMIT).map(item=>cardHTML(item,{keepFolder:true})).join("")}</div>
+</section>`;
+}).join("");
+
+bindCards(wrap);
+wrap.querySelectorAll(".view-all-btn").forEach(btn=>btn.onclick=()=>navigate("industry",btn.dataset.openInd));
+wrap.querySelectorAll(".slider-arrow[data-scroll-target]").forEach(btn=>btn.onclick=()=>{
+const el=$(btn.dataset.scrollTarget);
+if(el)el.scrollBy({left:Number(btn.dataset.scrollDir)*300,behavior:"smooth"});
+});
 }
 
 /* POSTERS & METADATA */
@@ -849,6 +934,7 @@ const res=await api("/meta/"+t+"/"+encodeURIComponent(item.ttId));
 if(res?.meta&&res.meta.name){meta=res.meta;usedType=t;break;}
 }catch(e){}
 }
+const inferredInd=TT_INDUSTRY_MAP.get(item.ttId.toLowerCase())||inferIndustryFromMeta(meta)||"";
 const data={
 id:item.ttId,
 type:usedType,
@@ -857,7 +943,8 @@ poster:meta?.poster||apiImage(item.ttId,"poster","large"),
 background:meta?.background||apiImage(item.ttId,"background","large"),
 year:String(meta?.releaseInfo||item.year||""),
 rating:String(meta?.imdbRating||item.rating||""),
-genres:Array.isArray(meta?.genres)?meta.genres:[]
+genres:Array.isArray(meta?.genres)?meta.genres:[],
+industry:inferredInd
 };
 posterCache[key]=data;saveCache();return data;
 }
@@ -897,6 +984,13 @@ task.item.cleanTitle=data.name;
 task.item.searchText=(task.item.name+" "+task.item.ttId+" "+task.item.folder+" "+task.item.year+" "+data.genres.join(" ")).toLowerCase();
 }
 if(!task.item.year&&data.year)task.item.year=String(data.year).slice(0,4);
+if(!task.item.folderSegments.length&&data.industry){
+const root=task.item.isMovie?"Movies":"Web Series";
+task.item.folder=root+"/"+data.industry;
+task.item.folderLabel=root+" › "+data.industry;
+task.item.folderSegments=[data.industry];
+task.item.searchText=(task.item.searchText+" "+data.industry.toLowerCase()).trim();
+}
 
 const card=task.img.closest(".movie-card");
 if(card){
@@ -954,9 +1048,10 @@ return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}
 }
 function cardHTML(item,opts={}){
 const isNew=Boolean(opts.isNew),showDate=Boolean(opts.showDate&&item.updatedAt);
+const badgeLabel=item.folderSegments[0]||((item.isMovie)?"MOVIE":"SERIES");
 return `<div class="movie-card" data-path="${esc(item.path)}">
 <div class="poster-wrap">
-${isNew?'<span class="latest-label">NEW</span>':`<span class="tag-type">${item.isMovie?"MOVIE":"SERIES"}</span>`}
+${isNew?'<span class="latest-label">NEW</span>':`<span class="tag-type">${esc(badgeLabel.toUpperCase())}</span>`}
 ${item.year?`<span class="tag-year">${esc(String(item.year).slice(0,4))}</span>`:""}
 <div class="poster-fallback"><span>${item.isMovie?"🎬":"📺"}</span><b>${esc(item.name)}</b></div>
 <img class="poster-img" alt="${esc(item.name)}" loading="lazy" referrerpolicy="no-referrer" data-path="${esc(item.path)}">
@@ -1010,10 +1105,10 @@ case "series":return "Web Series";
 case "watchlist":return "My Watchlist";
 case "faq":return "FAQ & Help";
 case "dir":return filterValue.replace(/\//g," › ");
-case "industry":return filterValue;
+case "industry":return filterValue+" Movies";
 case "language":return filterValue+" Titles";
 case "genre":return filterValue+" Genre";
-default:return "Now Playing";
+default:return "All Collection";
 }
 }
 
@@ -1026,6 +1121,11 @@ buildChipBar();buildDrawerFilters();
 
 const showLatest=viewMode==="home"&&!q&&latestItems.length>0;
 $("latestSection").classList.toggle("hidden",!showLatest);
+
+const showIndRows=viewMode==="home"&&!q&&currentPage===1;
+$("industrySections").classList.toggle("hidden",!showIndRows);
+if(showIndRows&&!$("industrySections").innerHTML.trim())renderIndustryRows();
+
 $("sectionTitle").textContent=getSectionTitle(q);
 $("clearFilterBtn").classList.toggle("hidden",!q&&viewMode==="home");
 
@@ -1035,7 +1135,7 @@ $("content").innerHTML=`<div class="faq-list">
 <div class="faq-card"><div class="faq-q">How do I play a movie or web series?</div><div class="faq-a">Tap any poster card to open its details and tap WATCH NOW to launch the player.</div></div>
 <div class="faq-card"><div class="faq-q">How do I save items to Watchlist?</div><div class="faq-a">Inside any movie or series popup, tap ＋ Watchlist.</div></div>
 <div class="faq-card"><div class="faq-q">How does the collection update?</div><div class="faq-a">New movies and web series load automatically from the Indexing-Server data JSON folder.</div></div>
-<div class="faq-card"><div class="faq-q">Why are some genres missing?</div><div class="faq-a">Genres populate automatically from JSON or poster metadata.</div></div>
+<div class="faq-card"><div class="faq-q">How are Bollywood, Hollywood, and South separated?</div><div class="faq-a">Movies are automatically sorted into Bollywood, Hollywood, South, and Other using IMDb ID mapping and folder/category metadata.</div></div>
 </div>`;
 return;
 }
@@ -1163,6 +1263,7 @@ return;
 
 $("redirectScreen").classList.remove("show");
 $("latestSection").classList.add("hidden");
+$("industrySections").classList.add("hidden");
 $("mainHead").classList.add("hidden");
 $("pagination").innerHTML="";
 $("content").innerHTML='<div class="status">Movie player link not found.</div>';
@@ -1173,7 +1274,7 @@ function closeModal(){$("modal").classList.remove("show");currentMovie=null;}
 async function showDetails(item){
 $("modal").classList.add("show");
 $("detailTitle").textContent=item.name;
-$("detailMeta").textContent=[item.year,item.runtime,item.rating?"⭐ IMDb "+item.rating:""].filter(Boolean).join(" • ")||"Loading movie information...";
+$("detailMeta").textContent=[item.folderLabel,item.year,item.runtime,item.rating?"⭐ IMDb "+item.rating:""].filter(Boolean).join(" • ")||"Loading movie information...";
 $("detailDesc").textContent=item.description||"Please wait...";
 $("detailGenres").textContent=item.genres.length?item.genres.join(" • "):"Loading...";
 $("detailCast").textContent=item.cast||item.director?("Cast: "+(item.cast||"Not available")+" | Director: "+(item.director||"Not available")):"Loading...";
@@ -1206,7 +1307,7 @@ const finalTitle=(!isTTOnly(item.name)?item.name:"")||meta.name||data.name;
 $("detailTitle").textContent=finalTitle;
 const rating=item.rating||meta.imdbRating||scores.imdb?.rating||data.rating;
 const year=item.year||meta.releaseInfo||data.year,runtime=item.runtime||meta.runtime||"";
-$("detailMeta").textContent=[year,runtime,rating?"⭐ IMDb "+rating:""].filter(Boolean).join(" • ")||"Movie";
+$("detailMeta").textContent=[item.folderLabel,year,runtime,rating?"⭐ IMDb "+rating:""].filter(Boolean).join(" • ")||"Movie";
 $("detailDesc").textContent=item.description||meta.description||meta.overview||"Description not available.";
 
 const genreList=item.genres.length?item.genres:(meta.genres||data.genres||[]);
@@ -1294,6 +1395,7 @@ if(play){openWebView(play,p.get("title")||"");return;}
 
 applyRouteFromURL();
 renderLatestSlider();
+renderIndustryRows();
 render();
 }catch(e){
 $("redirectScreen").classList.remove("show");
